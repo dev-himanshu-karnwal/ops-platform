@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - modules/*
+  - packages/*
+
+# Install scripts are blocked unless allowed here.
+allowBuilds:
+  '@scarf/scarf': false # install analytics
+  msgpackr-extract: false # optional native speed-up

@@ -1,0 +1,19 @@
+{
+  "files": [],
+  "references": [
+    { "path": "modules/assets" },
+    { "path": "modules/cms" },
+    { "path": "modules/crm" },
+    { "path": "modules/hrms" },
+    { "path": "modules/platform" },
+    { "path": "modules/projects" },
+    { "path": "packages/api-client" },
+    { "path": "packages/config" },
+    { "path": "packages/contracts" },
+    { "path": "packages/db" },
+    { "path": "packages/events" },
+    { "path": "packages/ui" },
+    { "path": "apps/api" },
+    { "path": "apps/worker" }
+  ]
+}

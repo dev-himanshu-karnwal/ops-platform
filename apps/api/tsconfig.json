@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/config" },
+    { "path": "../../packages/contracts" },
+    { "path": "../../packages/db" },
+    { "path": "../../packages/events" },
+    { "path": "../../modules/platform" },
+    { "path": "../../modules/hrms" },
+    { "path": "../../modules/crm" },
+    { "path": "../../modules/projects" },
+    { "path": "../../modules/assets" },
+    { "path": "../../modules/cms" }
+  ]
+}

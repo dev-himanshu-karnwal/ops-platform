@@ -1,0 +1,32 @@
+{
+  "name": "@ops/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@nestjs/bullmq": "^12.1.0",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "@ops/config": "workspace:*",
+    "@ops/contracts": "workspace:*",
+    "@ops/db": "workspace:*",
+    "@ops/events": "workspace:*",
+    "@ops/module-assets": "workspace:*",
+    "@ops/module-cms": "workspace:*",
+    "@ops/module-crm": "workspace:*",
+    "@ops/module-hrms": "workspace:*",
+    "@ops/module-platform": "workspace:*",
+    "@ops/module-projects": "workspace:*",
+    "bullmq": "^6.9.3",
+    "ioredis": "^6.2.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
+}
