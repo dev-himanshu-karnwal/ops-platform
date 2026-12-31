@@ -11,15 +11,19 @@
   },
   "scripts": {
     "build": "tsc -b",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "test": "vitest run src"
   },
   "dependencies": {
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",
     "@ops/config": "workspace:*",
     "@ops/contracts": "workspace:*",
-    "mysql2": "^3.27.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
   }
 }

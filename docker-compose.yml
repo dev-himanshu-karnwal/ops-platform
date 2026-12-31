@@ -1,23 +1,24 @@
 name: ops-platform
 services:
-  mysql:
-    image: mysql:8.4
+  postgres:
+    image: postgres:18-alpine
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set it in .env}
-      MYSQL_USER: ${MYSQL_APP_USER:?set it in .env}
-      MYSQL_PASSWORD: ${MYSQL_APP_PASSWORD:?set it in .env}
+      POSTGRES_DB: ${DB_NAME:-ops}
+      POSTGRES_PASSWORD: ${DB_SUPERUSER_PASSWORD:?set it in .env}
+      DB_OWNER_USER: ${DB_OWNER_USER:?set it in .env}
+      DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?set it in .env}
+      DB_APP_USER: ${DB_APP_USER:?set it in .env}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set it in .env}
     ports:
-      - 127.0.0.1:${MYSQL_PORT:-3307}:3306
+      - 127.0.0.1:${DB_PORT:-5433}:5432
     volumes:
-      - mysql:/var/lib/mysql
+      - postgres:/var/lib/postgresql
+      - ./database/create-roles.sh:/docker-entrypoint-initdb.d/create-roles.sh:ro
     healthcheck:
       # TCP, so it only passes once first-time setup has finished
       test:
-        [
-          'CMD-SHELL',
-          'mysqladmin ping -h 127.0.0.1 -uroot -p"$$MYSQL_ROOT_PASSWORD" --silent',
-        ]
+        ['CMD-SHELL', 'pg_isready -h 127.0.0.1 -U postgres -d "$$POSTGRES_DB"']
       interval: 3s
       retries: 40
   redis:
@@ -42,5 +43,5 @@ services:
       interval: 3s
       retries: 20
 volumes:
-  mysql:
+  postgres:
   redis:

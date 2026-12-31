@@ -1,62 +1,99 @@
 # Database
 
-MySQL 8.4, no ORM. Each module owns one schema named `ops_<module>`.
+Postgres 18, no ORM. One database, with one schema per module.
 
 ```
-database/<module>/
-  migrations/   tables and data changes, each runs once
-  functions/    re-created on every run
-  procedures/   re-created on every run
+database/
+  create-roles.sh      creates the two logins, once
+  <module>/
+    migrations/        tables and data changes, each runs once
+    functions/         applied on every run
 ```
 
-`pnpm db:migrate` applies all of it, module by module, in file name order.
+`pnpm db:migrate` applies all of it in one transaction. If anything fails,
+nothing changes.
+
+## Logins
+
+| Login           | Can do                                 | Used by               |
+| --------------- | -------------------------------------- | --------------------- |
+| `postgres`      | Everything                             | First-time setup only |
+| `DB_OWNER_USER` | Owns all schemas, tables and functions | `pnpm db:migrate`     |
+| `DB_APP_USER`   | Execute functions, nothing else        | API                   |
+
+On a hosted Postgres, run the SQL from `create-roles.sh` yourself. The owner must
+not be a superuser or have `BYPASSRLS`, or tenant isolation stops working. The
+migration refuses to run in that case.
+
+## Functions
+
+One per file, named after the function. We use functions rather than procedures
+because Postgres procedures can't return a list of rows.
+
+```sql
+CREATE OR REPLACE FUNCTION hrms.ping()
+RETURNS TABLE (module text, message text)
+LANGUAGE sql STABLE
+SECURITY DEFINER SET search_path = ''
+AS $$
+  SELECT 'hrms', 'Hello from the hrms module';
+$$;
+```
+
+- `SECURITY DEFINER` makes it run with the owner's permissions. Without it, the
+  app gets "permission denied" on the table.
+- `SET search_path = ''` must go with it, so nobody can swap in their own
+  objects. It means every name needs its schema, such as `hrms.employees`.
+- Prefix parameters with `p_`.
+- To change parameters or return columns, drop the old version in a migration.
+  `CREATE OR REPLACE` would fail, or leave both versions in place.
+- Deleting a file doesn't drop the function. Drop it in a migration.
+
+## Tenant tables
+
+Copy this pattern from `platform/migrations/0002_dummy_tables.sql`:
+
+```sql
+CREATE TABLE hrms.example (
+  tenant_id uuid NOT NULL DEFAULT platform.current_tenant_id(),
+  id uuid NOT NULL DEFAULT uuidv7(),
+  PRIMARY KEY (tenant_id, id)
+);
+ALTER TABLE hrms.example ENABLE ROW LEVEL SECURITY;
+ALTER TABLE hrms.example FORCE ROW LEVEL SECURITY;
+CREATE POLICY tenant_isolation ON hrms.example
+  USING (tenant_id = platform.current_tenant_id());
+```
+
+`FORCE` matters: our functions run as the table's owner, and owners skip
+row-level security without it. The migration fails if a table has a `tenant_id`
+but not both settings. It doesn't check what the policy says, so test that.
+
+A migration that changes existing tenant rows sees none of them. Turn it off
+around the change with `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY`, then turn
+`FORCE` back on in the same file.
+
+## Calling a function
+
+```ts
+// Data that belongs to no company
+await this.db.call('hrms', 'ping');
+
+// Data that belongs to one company
+await this.db.callAsTenant(tenantId, 'platform', 'dummy_note_list');
+```
+
+`callAsTenant` sets the tenant for one transaction only, so it can't leak to the
+next request. Parameters go in an array as the last argument and are sent
+separately from the SQL. Parse the rows with a schema from `@ops/contracts`.
+
+Each call is its own transaction. If several writes must succeed together, put
+them in one function.
 
 ## Migrations
 
 - Name them `0001_short_name.sql`, `0002_...` and so on.
-- Never edit one that has been applied. The runner only remembers names, so it
-  won't notice the edit. Add a new file instead.
-- MySQL can't roll back table changes. If a file fails halfway, the earlier
-  statements stay and the file isn't marked as applied. Keep each file small.
-- Run migrations as one step before a deploy, not from several places at once.
-  The runner has no lock.
-
-## Procedures and functions
-
-One routine per file, named after the routine. No `DELIMITER` line.
-
-```sql
-DROP PROCEDURE IF EXISTS ping;
-CREATE PROCEDURE ping()
-BEGIN
-  SELECT 'hrms' AS module, 'Hello from the hrms module' AS message;
-END
-```
-
-- Prefix parameters with `p_`, for example `p_name`. A parameter with the same
-  name as a column hides the column.
-- Deleting a file doesn't drop the routine. Drop it in a migration.
-- A routine is briefly missing while it is re-created, so migrate during a
-  quiet moment once there is real traffic.
-- Avoid calling a function for every row of a large result. It is slow.
-
-## Calling one
-
-```ts
-const rows = await this.db.call('hrms', 'ping');
-return pingSchema.parse(rows[0]);
-```
-
-Pass parameters as an array in the third argument. They are escaped for you.
-`call()` returns the rows of the first result set only. Always parse them with a
-schema from `@ops/contracts`.
-
-## Permissions
-
-| User             | Can do                                | Used by      |
-| ---------------- | ------------------------------------- | ------------ |
-| `root`           | Everything                            | `db:migrate` |
-| `MYSQL_APP_USER` | `EXECUTE` on the `ops_*` schemas only | API          |
-
-Procedures run with the permissions of the user that created them, which is why
-the app user needs no access to tables.
+- Never edit one that has been applied elsewhere. The runner only remembers
+  names, so it won't notice. Add a new file instead.
+- Statements that can't run in a transaction, such as
+  `CREATE INDEX CONCURRENTLY`, aren't supported yet.

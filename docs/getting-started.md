@@ -14,7 +14,7 @@ pnpm install
 cp .env.example .env
 ```
 
-Change the three passwords in `.env`, then:
+Change the passwords in `.env`, then:
 
 ```bash
 pnpm infra:up
@@ -30,7 +30,7 @@ pnpm dev
 | Admin    | http://localhost:3001            |
 | API      | http://localhost:4000/api/health |
 | API docs | http://localhost:4000/api/docs   |
-| MySQL    | `127.0.0.1:3307`                 |
+| Postgres | `127.0.0.1:5433`                 |
 | Redis    | `127.0.0.1:6380`                 |
 
 ## Commands
@@ -38,7 +38,7 @@ pnpm dev
 | Command           | What it does                                 |
 | ----------------- | -------------------------------------------- |
 | `pnpm dev`        | Runs all four apps and reloads on change     |
-| `pnpm infra:up`   | Starts MySQL and Redis                       |
+| `pnpm infra:up`   | Starts Postgres and Redis                    |
 | `pnpm infra:down` | Stops them and keeps the data                |
 | `pnpm db:migrate` | Applies migrations and re-creates routines   |
 | `pnpm build`      | Builds everything                            |
@@ -47,31 +47,33 @@ pnpm dev
 | `pnpm lint`       | Runs ESLint, including the module boundaries |
 | `pnpm format`     | Formats all files                            |
 
-CI runs format check, lint, typecheck, test and build.
+`pnpm test` needs the database running and migrated.
 
 ## Environment variables
 
 All apps read the `.env` in the project root. Real environment variables win
 over the file. Backend values are validated in `packages/config`.
 
-| Variable                                     | Notes                                                     |
-| -------------------------------------------- | --------------------------------------------------------- |
-| `API_PORT`                                   | Port the API listens on                                   |
-| `API_URL`                                    | Where the web apps send `/api` calls. Fixed at build time |
-| `WEB_ORIGINS`                                | Origins allowed by CORS, separated by commas              |
-| `MYSQL_HOST`, `MYSQL_PORT`                   |                                                           |
-| `MYSQL_TLS`                                  | On by default. `false` is for local use only              |
-| `MYSQL_ROOT_PASSWORD`                        | Used by Docker and migrations, never by the apps          |
-| `MYSQL_APP_USER`, `MYSQL_APP_PASSWORD`       | The restricted user the API connects with                 |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                           |
+| Variable                                     | Notes                                                            |
+| -------------------------------------------- | ---------------------------------------------------------------- |
+| `API_PORT`                                   | Port the API listens on                                          |
+| `API_URL`                                    | Where the web apps send `/api` calls. Fixed at build time        |
+| `WEB_ORIGINS`                                | Origins allowed by CORS, separated by commas                     |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`              |                                                                  |
+| `DB_TLS`                                     | On by default. `false` is for local use only                     |
+| `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup only                         |
+| `DB_OWNER_USER`, `DB_OWNER_PASSWORD`         | Used by `pnpm db:migrate` only. Never give them to a running app |
+| `DB_APP_USER`, `DB_APP_PASSWORD`             | The restricted login the API uses                                |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                                  |
 
 ## Common problems
 
-- **Access denied for MySQL after changing a password in `.env`:** MySQL only
-  reads those passwords when its volume is first created. Change the password
-  inside MySQL, or recreate the volume if you can lose the local data.
-- **`procedure ... does not exist`:** run `pnpm db:migrate`.
-- **Port already in use:** stop the other program. For MySQL, Redis or the API,
+- **Password authentication failed after changing `.env`:** the logins are only
+  created when the Postgres volume is new. Change the password inside Postgres,
+  or recreate the volume if you can lose the local data.
+- **`function ... does not exist`:** run `pnpm db:migrate`. If it still fails,
+  check the number and types of the parameters.
+- **Port already in use:** stop the other program. For Postgres, Redis or the API,
   you can change the port in `.env` instead. If you change `API_PORT`, change
   `API_URL` too.
 - **pnpm reports ignored build scripts:** a new dependency wants to run code on

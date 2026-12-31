@@ -1,6 +1,6 @@
 # Ops Platform
 
-Project setup only. Every endpoint, page and procedure here is a dummy.
+Project setup only. Every endpoint, page and database function here is a dummy.
 
 ## Start
 
@@ -10,7 +10,7 @@ Needs Node 24, pnpm and Docker.
 nvm use
 pnpm install
 cp .env.example .env   # first time only, then change the passwords
-pnpm infra:up          # MySQL and Redis
+pnpm infra:up          # Postgres and Redis
 pnpm db:migrate
 pnpm dev
 ```

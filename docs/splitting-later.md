@@ -20,8 +20,9 @@ Each app forwards `/api` itself, so the browser only talks to one address.
 1. Create `apps/<module>-api` that imports only that module.
 2. Route `/api/<module>` to it at the proxy or load balancer.
 3. Remove the module from `apps/api`.
-4. Move its schema to another MySQL server if needed. This works only if no
-   query crosses schemas.
+4. Move its schema to another Postgres server if needed. This works only if no
+   query crosses schemas. Drop its foreign keys to `platform` first, and copy
+   `platform.current_tenant_id()` to the new server.
 5. Replace any in-process calls to it with HTTP calls or events.
 
 ## Before the first split

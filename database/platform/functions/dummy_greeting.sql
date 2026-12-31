@@ -1,4 +1,6 @@
-DROP FUNCTION IF EXISTS dummy_greeting;
-CREATE FUNCTION dummy_greeting(p_name VARCHAR(100))
-RETURNS VARCHAR(255) DETERMINISTIC NO SQL
-RETURN CONCAT('Hello from the ', p_name, ' module')
+CREATE OR REPLACE FUNCTION platform.dummy_greeting(p_name text)
+RETURNS text
+LANGUAGE sql IMMUTABLE
+AS $$
+  SELECT format('Hello from the %s module', p_name);
+$$;

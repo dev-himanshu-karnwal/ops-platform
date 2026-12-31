@@ -8,12 +8,16 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:3000,http://localhost:3001')
     .transform((v) => v.split(',')),
-  MYSQL_HOST: z.string().default('127.0.0.1'),
-  MYSQL_PORT: z.coerce.number().default(3307),
-  MYSQL_APP_USER: z.string(),
-  MYSQL_APP_PASSWORD: z.string(),
-  // Off only for local development. Without it the login is not protected.
-  MYSQL_TLS: z.stringbool().default(true),
+  DB_HOST: z.string().default('127.0.0.1'),
+  DB_PORT: z.coerce.number().default(5433),
+  DB_NAME: z.string().default('ops'),
+  // Off only for local development.
+  DB_TLS: z.stringbool().default(true),
+  DB_APP_USER: z.string(),
+  DB_APP_PASSWORD: z.string(),
+  // Only `pnpm db:migrate` needs these. Never give them to a running app.
+  DB_OWNER_USER: z.string().optional(),
+  DB_OWNER_PASSWORD: z.string().optional(),
   REDIS_HOST: z.string().default('127.0.0.1'),
   REDIS_PORT: z.coerce.number().default(6380),
   REDIS_PASSWORD: z.string(),
@@ -38,12 +42,25 @@ export function getEnv(): Env {
   return cached;
 }
 
-export function mysqlConnection() {
+/**
+ * Complete Postgres connection for one of the two roles:
+ * `app` may only execute functions, `owner` creates and owns everything.
+ */
+export function databaseConnection(role: 'app' | 'owner') {
   const env = getEnv();
+  const login =
+    role === 'app'
+      ? { user: env.DB_APP_USER, password: env.DB_APP_PASSWORD }
+      : { user: env.DB_OWNER_USER, password: env.DB_OWNER_PASSWORD };
+  if (!login.user || !login.password) {
+    throw new Error(`Database login for "${role}" is not set`);
+  }
   return {
-    host: env.MYSQL_HOST,
-    port: env.MYSQL_PORT,
-    ...(env.MYSQL_TLS ? { ssl: {} } : { allowPublicKeyRetrieval: true }),
+    host: env.DB_HOST,
+    port: env.DB_PORT,
+    database: env.DB_NAME,
+    ssl: env.DB_TLS,
+    ...login,
   };
 }
 

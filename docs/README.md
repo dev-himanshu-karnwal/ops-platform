@@ -4,7 +4,7 @@
 | ------------------------------------- | -------------------------------------------------- |
 | [Getting started](getting-started.md) | Run the project and fix common problems            |
 | [Architecture](architecture.md)       | See how the parts fit and which rules protect them |
-| [Database](database.md)               | Write migrations, procedures and functions         |
+| [Database](database.md)               | Write migrations, functions and tenant tables      |
 | [Adding a module](adding-a-module.md) | Add a new backend domain                           |
 | [Multi-tenancy](multi-tenancy.md)     | See how companies will be kept apart (planned)     |
 | [Splitting later](splitting-later.md) | Move a module or app to its own deployment         |

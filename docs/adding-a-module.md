@@ -7,7 +7,7 @@ This example adds `helpdesk`.
 2. **Create the package.** Copy `modules/hrms` to `modules/helpdesk` without its
    `dist` and `node_modules` folders. Rename the files, classes, route and
    schema name, and set the package name to `@ops/module-helpdesk`.
-3. **Add its SQL.** Create `database/helpdesk/procedures/ping.sql`.
+3. **Add its SQL.** Create `database/helpdesk/functions/ping.sql`.
 4. **Register it with TypeScript.** Add `modules/helpdesk` to `references` in the
    root `tsconfig.json` and in `apps/api/tsconfig.json`.
 5. **Add it to the API.** Add `"@ops/module-helpdesk": "workspace:*"` to

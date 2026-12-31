@@ -1,15 +1,14 @@
 /**
- * Applies database/<module>/ to MySQL:
- *   migrations/*.sql              once each, in name order
- *   functions/*.sql, procedures/  re-created on every run (one routine per file)
- * The app user is then granted EXECUTE only, so it can never touch tables.
+ * Applies database/<module>/ to Postgres, all in one transaction:
+ *   migrations/*.sql   once each, in name order
+ *   functions/*.sql    on every run (one CREATE OR REPLACE per file)
+ * The app role is then granted EXECUTE only, so it can never touch tables.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getEnv, mysqlConnection } from '@ops/config';
+import { databaseConnection, getEnv } from '@ops/config';
 import { MODULES } from '@ops/contracts';
-import { createConnection, type RowDataPacket } from 'mysql2/promise';
-import { schemaName } from './schema-name.js';
+import { Client, escapeIdentifier } from 'pg';
 
 const root = join(import.meta.dirname, '../../../database');
 
@@ -21,54 +20,92 @@ function sqlFiles(dir: string): { name: string; sql: string }[] {
     .map((name) => ({ name, sql: readFileSync(join(dir, name), 'utf8') }));
 }
 
-const env = getEnv();
-const db = await createConnection({
-  ...mysqlConnection(),
-  user: 'root',
-  password: process.env.MYSQL_ROOT_PASSWORD,
-  multipleStatements: true,
-});
+const appRole = escapeIdentifier(getEnv().DB_APP_USER);
+const db = new Client(databaseConnection('owner'));
+await db.connect();
+
+async function run(file: string, sql: string): Promise<void> {
+  try {
+    await db.query(sql);
+  } catch (err) {
+    throw new Error(`${file} failed`, { cause: err });
+  }
+}
 
 try {
+  await db.query('BEGIN');
+  // Only one migration run at a time; released when the transaction ends.
+  await db.query("SELECT pg_advisory_xact_lock(hashtext('ops_migrate'))");
+  // Lets functions refer to ones created later in the run.
+  await db.query('SET LOCAL check_function_bodies = off');
+
+  const role = await db.query(
+    `SELECT 1 FROM pg_roles
+     WHERE rolname = current_user AND (rolsuper OR rolbypassrls)`,
+  );
+  if (role.rowCount) {
+    throw new Error('The owner role would bypass row-level security');
+  }
+
   for (const module of MODULES) {
-    const schema = schemaName(module);
+    const schema = escapeIdentifier(module);
+    await db.query(`CREATE SCHEMA IF NOT EXISTS ${schema}`);
     await db.query(
-      'CREATE DATABASE IF NOT EXISTS ?? CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci',
-      [schema],
-    );
-    await db.query('USE ??', [schema]);
-    await db.query(
-      `CREATE TABLE IF NOT EXISTS _migrations (
-         name VARCHAR(255) PRIMARY KEY,
-         applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+      `CREATE TABLE IF NOT EXISTS ${schema}._migrations (
+         name text PRIMARY KEY,
+         applied_at timestamptz NOT NULL DEFAULT now()
        )`,
     );
-    const [rows] = await db.query<RowDataPacket[]>(
-      'SELECT name FROM _migrations',
+    const { rows } = await db.query<{ name: string }>(
+      `SELECT name FROM ${schema}._migrations`,
     );
-    const applied = new Set(rows.map((r) => r.name as string));
+    const applied = new Set(rows.map((r) => r.name));
 
     const pending = sqlFiles(join(root, module, 'migrations')).filter(
       (f) => !applied.has(f.name),
     );
     for (const file of pending) {
-      await db.query(file.sql);
-      await db.query('INSERT INTO _migrations (name) VALUES (?)', [file.name]);
+      await run(`${module}/migrations/${file.name}`, file.sql);
+      await db.query(`INSERT INTO ${schema}._migrations (name) VALUES ($1)`, [
+        file.name,
+      ]);
     }
 
-    const routines = ['functions', 'procedures'].flatMap((d) =>
-      sqlFiles(join(root, module, d)),
-    );
-    for (const file of routines) await db.query(file.sql);
+    const functions = sqlFiles(join(root, module, 'functions'));
+    for (const file of functions) {
+      await run(`${module}/functions/${file.name}`, file.sql);
+    }
 
-    await db.query(`GRANT EXECUTE ON ??.* TO ?@'%'`, [
-      schema,
-      env.MYSQL_APP_USER,
-    ]);
+    // Postgres lets everyone execute new functions unless told otherwise.
+    await db.query(
+      `REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA ${schema} FROM PUBLIC`,
+    );
+    await db.query(`GRANT USAGE ON SCHEMA ${schema} TO ${appRole}`);
+    await db.query(
+      `GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA ${schema} TO ${appRole}`,
+    );
     console.log(
-      `${schema}: ${pending.length} migration(s), ${routines.length} routine(s)`,
+      `${module}: ${pending.length} migration(s), ${functions.length} function(s)`,
     );
   }
+
+  const unprotected = await db.query<{ name: string }>(
+    `SELECT c.oid::regclass::text AS name
+     FROM pg_class c
+     JOIN pg_attribute a ON a.attrelid = c.oid
+     WHERE c.relkind IN ('r', 'p')
+       AND c.relnamespace::regnamespace::text = ANY ($1)
+       AND a.attname = 'tenant_id' AND NOT a.attisdropped
+       AND NOT (c.relrowsecurity AND c.relforcerowsecurity)`,
+    [MODULES],
+  );
+  if (unprotected.rowCount) {
+    const names = unprotected.rows.map((r) => r.name).join(', ');
+    throw new Error(`Tenant tables without forced RLS: ${names}`);
+  }
+
+  await db.query('COMMIT');
 } finally {
+  // Ending the connection rolls back anything not committed.
   await db.end();
 }

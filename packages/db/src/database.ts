@@ -1,35 +1,60 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { getEnv, mysqlConnection } from '@ops/config';
+import { databaseConnection } from '@ops/config';
 import type { ModuleName } from '@ops/contracts';
-import { createPool, type RowDataPacket } from 'mysql2/promise';
-import { schemaName } from './schema-name.js';
+import { escapeIdentifier, Pool, type QueryResultRow } from 'pg';
 
 export type SqlParam = string | number | boolean | Date | Buffer | null;
 
-/** The only way to reach MySQL: calling a module's stored procedures. */
+function callSql(module: ModuleName, fn: string, params: SqlParam[]): string {
+  const marks = params.map((_, i) => `$${i + 1}`).join(', ');
+  return `SELECT * FROM ${escapeIdentifier(module)}.${escapeIdentifier(fn)}(${marks})`;
+}
+
+/** The only way to reach Postgres: calling a module's database functions. */
 @Injectable()
 export class Database implements OnApplicationShutdown {
-  private readonly pool = createPool({
-    ...mysqlConnection(),
-    user: getEnv().MYSQL_APP_USER,
-    password: getEnv().MYSQL_APP_PASSWORD,
-    connectionLimit: 10,
-    timezone: 'Z',
-  });
+  private readonly pool = new Pool({ ...databaseConnection('app'), max: 10 });
 
-  /** Returns the rows of the procedure's first result set. */
+  constructor() {
+    // Without a listener, a dropped idle connection would crash the process.
+    this.pool.on('error', (err) => console.error('Idle database client', err));
+  }
+
+  /** For data that belongs to no tenant. Tenant tables look empty from here. */
   async call(
     module: ModuleName,
-    procedure: string,
+    fn: string,
     params: SqlParam[] = [],
-  ): Promise<RowDataPacket[]> {
-    const marks = params.map(() => '?').join(', ');
-    const [result] = await this.pool.query<RowDataPacket[][]>(
-      `CALL ??.??(${marks})`,
-      [schemaName(module), procedure, ...params],
-    );
-    // A procedure with no SELECT returns only a header, not an array of sets.
-    return Array.isArray(result) ? (result[0] ?? []) : [];
+  ): Promise<QueryResultRow[]> {
+    const { rows } = await this.pool.query(callSql(module, fn, params), params);
+    return rows;
+  }
+
+  /** Row-level security limits the call to this tenant's rows. */
+  async callAsTenant(
+    tenantId: string,
+    module: ModuleName,
+    fn: string,
+    params: SqlParam[] = [],
+  ): Promise<QueryResultRow[]> {
+    const client = await this.pool.connect();
+    let failure: Error | undefined;
+    try {
+      await client.query('BEGIN');
+      // `true` limits it to this transaction, so it can't leak through the pool.
+      await client.query("SELECT set_config('app.tenant_id', $1, true)", [
+        tenantId,
+      ]);
+      const { rows } = await client.query(callSql(module, fn, params), params);
+      await client.query('COMMIT');
+      return rows;
+    } catch (err) {
+      // If even the rollback fails, the connection is broken: discard it.
+      await client.query('ROLLBACK').catch((e: Error) => (failure = e));
+      throw err;
+    } finally {
+      client.release(failure);
+    }
   }
 
   async onApplicationShutdown(): Promise<void> {

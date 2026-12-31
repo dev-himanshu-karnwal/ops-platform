@@ -1,38 +1,38 @@
 # Multi-tenancy
 
-> **Planned. None of this is built yet.** Agree on it before the first real
-> table, because it affects every key.
+One tenant is one company. All companies share the same tables. Every tenant row
+has a `tenant_id`, and Postgres itself hides other companies' rows.
 
-One tenant is one company. All companies share the same schemas, and every row
-belongs to a tenant.
+## Built
 
-## Rules
+- Row-level security, shown on the `platform.dummy_note` table
+- `Database.callAsTenant()`, which sets the tenant for one transaction
+- With no tenant set, tenant tables look empty instead of showing everything
+- Migrations refuse a `tenant_id` table without forced row-level security
+- Tests in `packages/db` proving one tenant can't read or write another's rows
 
-1. Every tenant table has a `tenant_id`, and it comes first in the primary key,
-   unique keys and most indexes.
-2. Foreign keys include `tenant_id`, so a row can't point at another company's
-   data.
-3. Every tenant procedure takes `p_tenant_id` as its first parameter and filters
-   on it.
-4. The API takes the tenant from the logged-in session, never from the request
-   body or URL.
-5. Queue jobs, cache keys and file paths carry the tenant ID.
-6. Super admin procedures that cross tenants are kept separate and audited.
+See [Database](database.md) for how to write a tenant table.
 
-MySQL has no built-in row-level security. Blocking direct table access removes
-the easy mistakes, but a procedure that forgets its filter would still leak
-data. Two checks should cover that:
+## The limit
 
-- a CI check that every tenant procedure takes `p_tenant_id`
-- tests that create two companies and prove neither can read the other's data
+Postgres trusts the tenant ID the API gives it. If the API passes the wrong one,
+row-level security will show the wrong company's data. So:
 
-## Users
+1. Take the tenant from the logged-in session, never from the request body or
+   URL alone.
+2. Check that the user is a member of that company.
+3. Set it in one shared place, not in each controller.
 
-One person has one login and can belong to several companies. Roles belong to the
-membership, not to the person.
+## Planned
 
-## Settings per company
-
-Timezone, ID formats, policies, roles and enabled modules are data, never
-constants in code. Store times in UTC and convert them using the company's
-timezone.
+- **Login and membership:** one person has one login and can belong to several
+  companies. Roles belong to the membership, not to the person.
+- **Finding a user's companies:** this happens before a tenant is chosen, so
+  memberships need a second policy based on the logged-in user.
+- **Foreign keys** between tenant tables include `tenant_id`. Postgres skips
+  row-level security when it checks them, so the key itself must prevent links
+  to another company.
+- **Jobs, cache keys and file paths** carry the tenant ID.
+- **Super admin** functions that cross companies use a separate, audited login.
+- **Settings per company:** timezone, ID formats, policies and enabled modules
+  are data, never constants. Store times in UTC.

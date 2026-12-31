@@ -3,7 +3,7 @@
 ## Done: project setup
 
 Monorepo, four apps, six empty modules, migration runner, module boundary rules,
-Docker for local use and a CI file. All endpoints and pages are dummies.
+Docker for local use, and Postgres with row-level security. All endpoints and pages are dummies.
 
 ## Next: foundation
 
@@ -13,7 +13,7 @@ Docker for local use and a CI file. All endpoints and pages are dummies.
 - Settings and enabled modules per company
 - Audit log
 - Reliable events (saved with the data, sent by the worker)
-- Tests for tenant isolation, run against real MySQL
+- Tenant isolation tests for every real table
 
 ## Then: shared tools
 
