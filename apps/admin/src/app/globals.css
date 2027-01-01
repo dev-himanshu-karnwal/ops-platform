@@ -1,2 +1,52 @@
 @import 'tailwindcss';
-@source '../../../../packages/ui/src';
+
+/* Same black, grey and gold as DB Studio */
+@theme {
+  --color-bg: #0b0b0c;
+  --color-panel: #121214;
+  --color-raised: #1b1b1e;
+  --color-hover: #242428;
+  --color-line: #2b2b30;
+  --color-ink: #ededee;
+  --color-ink2: #b0b0b8;
+  --color-ink3: #8a8a94;
+  --color-gold: #b8913e;
+  --color-gold2: #d9b865;
+  --color-primary: #d9b865;
+  --color-primary-hover: #e6c878;
+  --color-danger: #f38b8b;
+  --color-ok: #7fc79a;
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-manrope);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  /* The light colours of dctinfotech.com. Text shades are darker, to read well. */
+  html[data-theme='light'] {
+    color-scheme: light;
+    --color-bg: #f7f4ed;
+    --color-panel: #ffffff;
+    --color-raised: #fdfcf9;
+    --color-hover: #f1eadb;
+    --color-line: #e0dacb;
+    --color-ink: #111827;
+    --color-ink2: #4b5263;
+    --color-ink3: #5f6571;
+    --color-gold2: #7a5c1a;
+    --color-primary: #c9a24d;
+    --color-primary-hover: #b8913e;
+    --color-danger: #b42318;
+    --color-ok: #1f7343;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold2);
+    outline-offset: 1px;
+  }
+}
