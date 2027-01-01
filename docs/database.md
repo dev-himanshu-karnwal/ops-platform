@@ -15,15 +15,15 @@ nothing changes.
 
 ## Logins
 
-| Login           | Can do                                    | Used by                     |
-| --------------- | ----------------------------------------- | --------------------------- |
-| `postgres`      | Everything                                | First-time setup only       |
-| `DB_OWNER_USER` | Owns all schemas, tables and functions    | `pnpm db:migrate`           |
-| `DB_APP_USER`   | Execute functions, nothing else           | API                         |
-| `DB_ADMIN_USER` | Execute `platform.admin_*` functions only | Super admin part of the API |
+| Login           | Can do                                    | Used by               |
+| --------------- | ----------------------------------------- | --------------------- |
+| `postgres`      | Everything                                | First-time setup only |
+| `DB_OWNER_USER` | Owns all schemas, tables and functions    | `pnpm db:migrate`     |
+| `DB_APP_USER`   | Execute functions, nothing else           | API                   |
+| `DB_ADMIN_USER` | Execute `platform.admin_*` functions only | Admin part of the API |
 
 The app login can't run `platform.admin_*` functions. The name decides this, so
-start every super admin function with `admin_`, and no other function.
+start every admin function with `admin_`, and no other function.
 
 `create-roles.sh` runs by itself on a new volume. When a login is added later,
 run `pnpm infra:up`, then `pnpm db:roles`. It only creates what is missing.
@@ -109,7 +109,7 @@ await this.db.callAsTenant(tenantId, 'hrms', 'example_list');
 next request. Parameters go in an array as the last argument and are sent
 separately from the SQL. Parse the rows with a schema from `@ops/contracts`.
 
-Super admin code uses `AdminDatabase` instead of `Database`. It can run the
+Admin code uses `AdminDatabase` instead of `Database`. It can run the
 `platform.admin_*` functions and nothing else.
 
 Each call is its own transaction. If several writes must succeed together, put

@@ -1,4 +1,4 @@
-import { type Client, escapeIdentifier } from 'pg';
+import type { Client } from 'pg';
 import Cursor from 'pg-cursor';
 import type {
   Cell,
@@ -88,6 +88,3 @@ export async function runStatements(
     await client.end();
   }
 }
-
-export const tableName = (schema: string, table: string) =>
-  `${escapeIdentifier(schema)}.${escapeIdentifier(table)}`;

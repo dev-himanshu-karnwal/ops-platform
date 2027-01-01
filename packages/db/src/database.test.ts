@@ -11,7 +11,7 @@ test('the app can connect', async () => {
   await expect(db.check()).resolves.toBeUndefined();
 });
 
-test('the app is refused when it calls a super admin function', async () => {
+test('the app is refused when it calls an admin function', async () => {
   await expect(db.call('platform', 'admin_list')).rejects.toThrow(
     'permission denied for function admin_list',
   );

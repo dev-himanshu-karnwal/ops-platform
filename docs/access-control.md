@@ -1,6 +1,6 @@
 # Login, roles and permissions
 
-**Status: in progress.** Only the super admin and company tables are written. See
+**Status: in progress.** Only the admin and company tables are written. See
 [Build order](#build-order).
 
 This design decides who can log in, which company they are in, and what they can
@@ -201,10 +201,11 @@ the field out of its answer; the page doesn't just hide it.
 - **Suspended, left or past the end date:** the person loses that company at
   once. Their other companies aren't affected, and their records stay.
 
-## Super admin
+## Admin
 
-A separate app, address, login, account table and session. A company role can
-never lead to it.
+Admins run the platform. They have a separate app, address, login, account table
+and session. A company role can never lead to it, not even the company role that
+is also called Admin.
 
 - 2FA is off for now. Its columns exist but nothing uses them. Turn it on before
   going live, because one stolen password opens the controls for every company.
@@ -222,7 +223,7 @@ never lead to it.
 
 Records who did what, to whom, when, and the values before and after. It covers
 logins, invitations, members, managers, departments, locations, roles, end dates
-and super admin access. Nobody can edit it, and it never holds passwords or
+and admin access. Nobody can edit it, and it never holds passwords or
 login links.
 
 ## Database
@@ -246,10 +247,10 @@ security.
 | `member_role_locations`   | The locations it is limited to                                       | Yes         |
 | `invitations`             | The new member's details and roles, hashed link, end time            | Yes         |
 | `activity_log`            | The events above                                                     | Yes         |
-| `admins`                  | Super admin accounts and 2FA                                         | No          |
-| `admin_sessions`          | Super admin sessions                                                 | No          |
+| `admins`                  | Admin accounts and 2FA                                               | No          |
+| `admin_sessions`          | Admin sessions                                                       | No          |
 | `support_access`          | Who opened which company, why, until when                            | No          |
-| `admin_activity_log`      | Super admin actions                                                  | No          |
+| `admin_activity_log`      | Admin actions                                                        | No          |
 
 - Links between company tables include the company, so a role can't be given to
   another company's member.
@@ -259,7 +260,7 @@ security.
   companies before choosing one.
 - `users` has no company, so its functions only return people from the current
   company.
-- Super admin functions use their own database login, which the company API
+- Admin functions use their own database login, which the company API
   doesn't have.
 
 ## Pages
@@ -274,7 +275,7 @@ security.
 
 Each step works and is tested before the next.
 
-1. Super admin login and companies. **Login and My account are done; the
+1. Admin login and companies. **Login and My account are done; the
    company pages come next.**
 2. Members, sessions and login for company users, and inviting the first Owner
 3. Departments, locations, managers, roles, end dates and the permission check

@@ -1,2 +1,3 @@
 export { PlatformModule } from './platform.module.js';
-export { hashPassword } from './super-admin/password.js';
+export { AdminsModule } from './admin/admins/admins.module.js';
+export { CreateAdminService } from './admin/admins/create-admin.service.js';

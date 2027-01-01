@@ -24,7 +24,7 @@ const MAIN = [
   { href: '/companies', label: 'Companies', icon: Building2 },
   { href: '/support', label: 'Support access', icon: LifeBuoy },
   { href: '/activity', label: 'Activity log', icon: ScrollText },
-  { href: '/admins', label: 'Super admins', icon: ShieldCheck },
+  { href: '/admins', label: 'Admins', icon: ShieldCheck },
 ];
 const ACCOUNT = { href: '/account', label: 'My account', icon: UserRound };
 

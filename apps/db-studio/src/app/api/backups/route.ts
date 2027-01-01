@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { createBackup, listBackups } from '@/server/backup';
+import { createBackup } from '@/server/backups/create';
+import { listBackups } from '@/server/backups/list';
 import { route } from '@/server/route';
 
 export const POST = route(

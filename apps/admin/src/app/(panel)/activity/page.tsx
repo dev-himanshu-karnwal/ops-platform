@@ -28,7 +28,7 @@ export default function ActivityPage() {
     <>
       <PageHeader
         title="Activity log"
-        about="Everything super admins do. Nobody can change or delete it."
+        about="Everything admins do. Nobody can change or delete it."
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <input
@@ -53,7 +53,7 @@ export default function ActivityPage() {
           ))}
         </select>
         <select
-          aria-label="Super admin"
+          aria-label="Admin"
           value={admin}
           onChange={(e) => setAdmin(e.target.value)}
           className={fieldClass}

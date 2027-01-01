@@ -272,7 +272,7 @@ export default function CompanyPage() {
         <CompanyData company={company} onOpen={() => setDialog('support')} />
       )}
       {tab === 'activity' && (
-        <Card title="Super admin activity">
+        <Card title="Admin activity">
           <EventList
             events={events.filter((e) => e.slug === slug)}
             showCompany={false}

@@ -68,7 +68,7 @@ pnpm db:migrate
 
 You should see one line per module, such as `platform: 1 migration(s), 18 function(s)`.
 
-## 8. Create your super admin login
+## 8. Create your admin login
 
 ```bash
 pnpm admin:create
@@ -89,7 +89,7 @@ them.
 ## 10. Check that it works
 
 - http://localhost:3000 shows `ok`, `up` and `up`.
-- http://localhost:3001 asks you to log in, then shows the super admin dashboard.
+- http://localhost:3001 asks you to log in, then shows the admin dashboard.
   Login and My account are real. The other pages have dummy data for now.
 - **Send test job** on the web page makes the worker print
   `Hello from the API` in your terminal.
@@ -127,7 +127,7 @@ check `.env.example` for new variables.
 | `pnpm infra:down`   | Stops them and keeps the data                             |
 | `pnpm db:migrate`   | Applies migrations and updates functions                  |
 | `pnpm db:roles`     | Creates database logins that were added later             |
-| `pnpm admin:create` | Creates a super admin login                               |
+| `pnpm admin:create` | Creates an admin login                                    |
 | `pnpm studio`       | Starts [DB Studio](db-studio.md) on http://localhost:3002 |
 | `pnpm build`        | Builds everything                                         |
 | `pnpm typecheck`    | Checks types (builds first)                               |
@@ -142,20 +142,20 @@ check `.env.example` for new variables.
 All apps read the `.env` in the project root. Real environment variables win
 over the file. Backend values are validated in `packages/config`.
 
-| Variable                                     | Notes                                                                            |
-| -------------------------------------------- | -------------------------------------------------------------------------------- |
-| `API_PORT`                                   | Port the API listens on                                                          |
-| `API_URL`                                    | Where the web apps send `/api` calls. Fixed at build time                        |
-| `WEB_ORIGINS`                                | Origins allowed by CORS, separated by commas                                     |
-| `ADMIN_ORIGIN`                               | Address of the admin app. Super admin changes from any other address are refused |
-| `COOKIE_SECURE`                              | On by default, so login needs HTTPS. `false` is for local use only               |
-| `DB_HOST`, `DB_PORT`, `DB_NAME`              |                                                                                  |
-| `DB_TLS`                                     | On by default. `false` is for local use only                                     |
-| `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup, and by DB Studio                            |
-| `DB_OWNER_USER`, `DB_OWNER_PASSWORD`         | Used by `pnpm db:migrate` only. Never give them to a running app                 |
-| `DB_APP_USER`, `DB_APP_PASSWORD`             | The restricted login the API uses                                                |
-| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD`         | Runs the super admin functions only                                              |
-| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                                                  |
+| Variable                                     | Notes                                                                      |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| `API_PORT`                                   | Port the API listens on                                                    |
+| `API_URL`                                    | Where the web apps send `/api` calls. Fixed at build time                  |
+| `WEB_ORIGINS`                                | Origins allowed by CORS, separated by commas                               |
+| `ADMIN_ORIGIN`                               | Address of the admin app. Admin changes from any other address are refused |
+| `COOKIE_SECURE`                              | On by default, so login needs HTTPS. `false` is for local use only         |
+| `DB_HOST`, `DB_PORT`, `DB_NAME`              |                                                                            |
+| `DB_TLS`                                     | On by default. `false` is for local use only                               |
+| `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup, and by DB Studio                      |
+| `DB_OWNER_USER`, `DB_OWNER_PASSWORD`         | Used by `pnpm db:migrate` only. Never give them to a running app           |
+| `DB_APP_USER`, `DB_APP_PASSWORD`             | The restricted login the API uses                                          |
+| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD`         | Runs the admin functions only                                              |
+| `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                                            |
 
 ## Common problems
 

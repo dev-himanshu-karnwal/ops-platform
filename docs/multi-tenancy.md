@@ -32,6 +32,6 @@ row-level security will show the wrong company's data. So:
   row-level security when it checks them, so the key itself must prevent links
   to another company.
 - **Jobs, cache keys and file paths** carry the tenant ID.
-- **Super admin** functions that cross companies use a separate, audited login.
+- **Admin** functions that cross companies use a separate, audited login.
 - **Settings per company:** timezone, ID formats, policies and enabled modules
   are data, never constants. Store times in UTC.

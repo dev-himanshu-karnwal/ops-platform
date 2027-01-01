@@ -27,9 +27,9 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
   const emailError = !isEmail(address)
     ? 'Enter a valid email address.'
     : admins.some((a) => a.email === address) &&
-      'This person is already a super admin.';
+      'This person is already an admin.';
   return (
-    <Dialog title="Invite a super admin" onClose={onClose}>
+    <Dialog title="Invite an admin" onClose={onClose}>
       <form
         noValidate
         className="grid gap-4"
@@ -113,7 +113,7 @@ export default function AdminsPage() {
   return (
     <>
       <PageHeader
-        title="Super admins"
+        title="Admins"
         about="People who run the platform. They are separate from company users."
       >
         <Button variant="primary" icon={Plus} onClick={() => setInviting(true)}>

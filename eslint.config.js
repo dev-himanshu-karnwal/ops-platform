@@ -9,6 +9,8 @@ export default tseslint.config(
   { ignores: ['**/dist/**', '**/.next/**', '**/next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // One file, one purpose. See docs/code-structure.md.
+  { rules: { 'max-classes-per-file': ['error', 1] } },
   {
     // A module may never import another module. Share through contracts or events.
     files: ['modules/**/*.ts'],

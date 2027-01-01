@@ -214,7 +214,7 @@ function useStoreValue() {
             },
           ],
         }),
-        { type: 'admin', text: `Invited ${name} as super admin` },
+        { type: 'admin', text: `Invited ${name} as admin` },
         `Invitation sent to ${email}`,
       ),
     setAdminEnabled: (admin: Admin, enabled: boolean) => {

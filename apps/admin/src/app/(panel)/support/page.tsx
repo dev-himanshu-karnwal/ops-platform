@@ -47,7 +47,7 @@ export default function SupportPage() {
       <div className="grid gap-4">
         <Card title={`Open now (${open.length})`}>
           {open.length ? (
-            <Table head={['Company', 'Super admin', 'Reason', 'Time left', '']}>
+            <Table head={['Company', 'Admin', 'Reason', 'Time left', '']}>
               {open.map((s) => (
                 <tr key={s.id}>
                   <td>{companyLink(s.slug)}</td>
@@ -67,9 +67,7 @@ export default function SupportPage() {
           )}
         </Card>
         <Card title="Past access">
-          <Table
-            head={['Company', 'Super admin', 'Reason', 'Opened', 'Lasted']}
-          >
+          <Table head={['Company', 'Admin', 'Reason', 'Opened', 'Lasted']}>
             {past.map((s) => (
               <tr key={s.id}>
                 <td>{companyLink(s.slug)}</td>

@@ -15,21 +15,21 @@ flowchart LR
 
 ## Folders
 
-| Folder                | Holds                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------- |
-| `apps/api`            | HTTP entry point. Wires modules together, no logic                                              |
-| `apps/worker`         | Runs queue jobs                                                                                 |
-| `apps/web`            | The app companies will use                                                                      |
-| `apps/admin`          | The super admin app, deployed separately. Login and My account are real, the rest is dummy data |
-| `apps/db-studio`      | Local database workbench, never deployed. Talks straight to Postgres                            |
-| `modules/*`           | Backend domains: platform, hrms, crm, projects, assets, cms                                     |
-| `packages/contracts`  | Zod schemas and types shared by backend and frontend                                            |
-| `packages/config`     | Loads and validates environment variables                                                       |
-| `packages/db`         | Postgres pool, `Database.call()` and the migration runner                                       |
-| `packages/events`     | Queue names and job data types                                                                  |
-| `packages/api-client` | TanStack Query hooks                                                                            |
-| `packages/ui`         | Shared React components                                                                         |
-| `database/*`          | SQL for each module                                                                             |
+| Folder                | Holds                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `apps/api`            | HTTP entry point. Wires modules together, no logic                                        |
+| `apps/worker`         | Runs queue jobs                                                                           |
+| `apps/web`            | The app companies will use                                                                |
+| `apps/admin`          | The admin app, deployed separately. Login and My account are real, the rest is dummy data |
+| `apps/db-studio`      | Local database workbench, never deployed. Talks straight to Postgres                      |
+| `modules/*`           | Backend domains: platform, hrms, crm, projects, assets, cms                               |
+| `packages/contracts`  | Zod schemas and types shared by backend and frontend                                      |
+| `packages/config`     | Loads and validates environment variables                                                 |
+| `packages/db`         | Postgres pool, `Database.call()` and the migration runner                                 |
+| `packages/events`     | Queue names and job data types                                                            |
+| `packages/api-client` | TanStack Query hooks                                                                      |
+| `packages/ui`         | Shared React components                                                                   |
+| `database/*`          | SQL for each module                                                                       |
 
 ## Rules
 
@@ -45,6 +45,8 @@ flowchart LR
 
 When one module needs something from another, publish an event or add a public
 interface in a shared package. Don't reach into the other module.
+
+Inside a module, follow [Code structure](code-structure.md).
 
 ## How a request travels
 
@@ -70,7 +72,7 @@ Take a list of employees as an example. It isn't built yet.
 
 ## Shared data: users, roles, permissions
 
-> Planned. Only companies (`tenants`) and super admins have tables so far.
+> Planned. Only companies (`tenants`) and admins have tables so far.
 
 The `platform` module owns everything common: tenants, users, memberships,
 roles, permissions and settings. Other modules never keep their own copy.

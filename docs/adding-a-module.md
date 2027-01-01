@@ -3,7 +3,7 @@
 This example adds `helpdesk`.
 
 1. **Name it.** Add `'helpdesk'` to `MODULES` in
-   `packages/contracts/src/index.ts`.
+   `packages/contracts/src/modules.ts`.
 2. **Create the package.** Copy `modules/hrms` to `modules/helpdesk` without its
    `dist` and `node_modules` folders. Rename the files and classes, and set the package name to `@ops/module-helpdesk`.
 3. **Add its SQL.** Put tables in `database/helpdesk/migrations/` and functions
@@ -24,4 +24,4 @@ This example adds `helpdesk`.
 7. **Check it.** `pnpm db:migrate` prints a line for `helpdesk`, and
    http://localhost:4000/api/health still shows `ok`.
 
-Run `pnpm lint` and `pnpm typecheck` before you push.
+Lay out its files as in [Code structure](code-structure.md). Run `pnpm lint` and `pnpm typecheck` before you push.

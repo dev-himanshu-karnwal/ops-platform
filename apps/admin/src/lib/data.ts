@@ -64,7 +64,7 @@ export const EVENT_TYPES = {
   company: 'Companies',
   module: 'Modules',
   support: 'Support access',
-  admin: 'Super admins',
+  admin: 'Admins',
   login: 'Logins',
 } as const;
 export type EventType = keyof typeof EVENT_TYPES;
@@ -92,7 +92,7 @@ export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
 export const INVITATION_DAYS = 7;
 
-/** The super admin this prototype is logged in as. */
+/** The admin this prototype is logged in as. */
 export const ME = 'Aarav Mehta';
 
 const start = Date.now();
@@ -534,7 +534,7 @@ const events: ActivityEvent[] = [
     'sunrise',
     ['Off', 'On'],
   ),
-  event(ago(2), ME, 'admin', 'Invited Ritika Bose as super admin'),
+  event(ago(2), ME, 'admin', 'Invited Ritika Bose as admin'),
   event(ago(95), ME, 'admin', 'Disabled Tom Fischer', undefined, [
     'Active',
     'Disabled',
