@@ -193,6 +193,17 @@ the field out of its answer; the page doesn't just hide it.
 | Other sites | Requests that change data must come from our own address                                |
 | Email       | Stored in lowercase, so one person can't have two accounts by accident                  |
 
+Someone can be logged in to the admin panel and the web app in the same browser.
+Browsers share cookies between ports of `localhost`, so the two apps must never
+use the same name or read each other's cookie:
+
+| App   | Cookie      | Sent to      | Browser storage keys |
+| ----- | ----------- | ------------ | -------------------- |
+| Admin | `ops_admin` | `/api/admin` | `ops-admin:...`      |
+| Web   | `ops_user`  | `/api`       | `ops-web:...`        |
+
+The admin API ignores `ops_user`. Logging out of one never logs out the other. The web app's login isn't built yet.
+
 - **Joining:** a tenant invites an email address. The link works once and ends
   after 7 days. Someone with an account logs in to accept; a new person sets a
   password.
