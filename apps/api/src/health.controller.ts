@@ -15,10 +15,7 @@ export class HealthController {
   // Either call throws if its service is down, which returns a 500.
   @Get()
   async health(): Promise<Health> {
-    await Promise.all([
-      this.db.call('platform', 'ping'),
-      this.queue.getJobCounts(),
-    ]);
+    await Promise.all([this.db.check(), this.queue.getJobCounts()]);
     return { status: 'ok', database: 'up', redis: 'up' };
   }
 }

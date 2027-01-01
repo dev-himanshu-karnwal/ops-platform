@@ -20,6 +20,11 @@ export class Database implements OnApplicationShutdown {
     this.pool.on('error', (err) => console.error('Idle database client', err));
   }
 
+  /** Throws if Postgres can't be reached. */
+  async check(): Promise<void> {
+    await this.pool.query('SELECT 1');
+  }
+
   /** For data that belongs to no tenant. Tenant tables look empty from here. */
   async call(
     module: ModuleName,

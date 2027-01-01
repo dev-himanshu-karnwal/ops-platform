@@ -66,7 +66,7 @@ It returns once both are ready.
 pnpm db:migrate
 ```
 
-You should see one line per module, such as `hrms: 0 migration(s), 1 function(s)`.
+You should see one line per module, such as `platform: 1 migration(s), 18 function(s)`.
 
 ## 8. Start the apps
 
@@ -79,8 +79,8 @@ them.
 
 ## 9. Check that it works
 
-- http://localhost:3000 shows a "Hello" message for each module.
-- http://localhost:3001 shows `ok`, `up` and `up`.
+- http://localhost:3000 shows `ok`, `up` and `up`.
+- http://localhost:3001 shows the super admin dashboard, with dummy data for now.
 - **Send test job** on the web page makes the worker print
   `Hello from the API` in your terminal.
 

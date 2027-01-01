@@ -38,12 +38,14 @@ One per file, named after the function. We use functions rather than procedures
 because Postgres procedures can't return a list of rows.
 
 ```sql
-CREATE OR REPLACE FUNCTION hrms.ping()
-RETURNS TABLE (module text, message text)
-LANGUAGE sql STABLE
+CREATE OR REPLACE FUNCTION platform.admin_logout(
+  p_token_hash bytea
+)
+RETURNS void
+LANGUAGE sql
 SECURITY DEFINER SET search_path = ''
 AS $$
-  SELECT 'hrms', 'Hello from the hrms module';
+  DELETE FROM platform.admin_sessions WHERE token_hash = p_token_hash;
 $$;
 ```
 
@@ -97,7 +99,7 @@ around the change with `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY`, then turn
 
 ```ts
 // Data that belongs to no company
-await this.db.call('hrms', 'ping');
+await this.db.call('platform', 'example');
 
 // Data that belongs to one company
 await this.db.callAsTenant(tenantId, 'hrms', 'example_list');

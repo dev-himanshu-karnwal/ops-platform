@@ -48,11 +48,14 @@ interface in a shared package. Don't reach into the other module.
 
 ## How a request travels
 
-1. A page uses a hook from `@ops/api-client`, such as `usePing('hrms')`.
-2. The browser calls `/api/hrms/ping` on the web app's own address.
+Take a list of employees as an example. It isn't built yet.
+
+1. A page uses a hook from `@ops/api-client`, such as `useEmployees()`.
+2. The browser calls `/api/hrms/employees` on the web app's own address.
 3. Next.js forwards it to the API.
-4. The HRMS controller calls `db.call('hrms', 'ping')`.
-5. Postgres runs `hrms.ping()` and returns rows.
+4. The HRMS controller calls
+   `db.callAsTenant(tenantId, 'hrms', 'employee_list')`.
+5. Postgres runs `hrms.employee_list()` and returns that company's rows.
 6. The result is checked against the shared contract, on both the API and the
    client.
 

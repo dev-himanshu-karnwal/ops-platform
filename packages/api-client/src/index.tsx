@@ -6,12 +6,7 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/react-query';
-import {
-  healthSchema,
-  pingSchema,
-  testJobSchema,
-  type ModuleName,
-} from '@ops/contracts';
+import { healthSchema, testJobSchema } from '@ops/contracts';
 import { useState, type ReactNode } from 'react';
 
 async function request(path: string, init?: RequestInit): Promise<unknown> {
@@ -29,12 +24,6 @@ export const useHealth = () =>
   useQuery({
     queryKey: ['health'],
     queryFn: async () => healthSchema.parse(await request('/health')),
-  });
-
-export const usePing = (module: ModuleName) =>
-  useQuery({
-    queryKey: [module, 'ping'],
-    queryFn: async () => pingSchema.parse(await request(`/${module}/ping`)),
   });
 
 export const useTestJob = () =>
