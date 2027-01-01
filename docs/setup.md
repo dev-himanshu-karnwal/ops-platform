@@ -1,26 +1,101 @@
-# Getting started
+# Setup
 
-## You need
+From cloning the repo to a running project on your computer.
 
-- Node 24 (see `.nvmrc`)
-- pnpm (the exact version is set in `package.json`)
-- Docker
+## 1. Install the tools
 
-## First run
+| Tool                                                       | Check it with   |
+| ---------------------------------------------------------- | --------------- |
+| Git                                                        | `git --version` |
+| Node 24, easiest with [nvm](https://github.com/nvm-sh/nvm) | `node -v`       |
+| [Docker Desktop](https://www.docker.com/), running         | `docker info`   |
+
+You don't need to install Postgres or Redis. Docker runs them.
+
+On Windows, use WSL 2 and run every command inside it.
+
+## 2. Clone the repo
 
 ```bash
-nvm use
+git clone https://github.com/dev-himanshu-karnwal/ops-platform.git
+cd ops-platform
+```
+
+## 3. Switch to the right Node and pnpm
+
+```bash
+nvm install
+corepack enable
+```
+
+`nvm install` reads the version from `.nvmrc`. Corepack comes with Node 24 and
+downloads the pnpm version this project uses; say yes if it asks.
+
+## 4. Install packages
+
+```bash
 pnpm install
+```
+
+## 5. Create your `.env`
+
+```bash
 cp .env.example .env
 ```
 
-Change the passwords in `.env`, then:
+Then replace every `change-me` with a random password:
+
+```bash
+node -e "const fs=require('fs');fs.writeFileSync('.env',fs.readFileSync('.env','utf8').replace(/change-me/g,()=>require('crypto').randomBytes(16).toString('hex')))"
+```
+
+Do this before the next step, because the database logins are created from these
+values the first time it starts. Never commit `.env`.
+
+## 6. Start Postgres and Redis
 
 ```bash
 pnpm infra:up
+```
+
+It returns once both are ready.
+
+## 7. Create the database tables and functions
+
+```bash
 pnpm db:migrate
+```
+
+You should see one line per module, such as `hrms: 0 migration(s), 1 function(s)`.
+
+## 8. Start the apps
+
+```bash
 pnpm dev
 ```
+
+This runs the API, worker, web and admin apps together. Press Ctrl+C to stop
+them.
+
+## 9. Check that it works
+
+- http://localhost:3000 shows a "Hello" message for each module.
+- http://localhost:3001 shows `ok`, `up` and `up`.
+- **Send test job** on the web page makes the worker print
+  `Hello from the API` in your terminal.
+
+With the database running, `pnpm test` should pass too.
+
+## Every day after that
+
+```bash
+nvm use
+pnpm infra:up
+pnpm dev
+```
+
+After pulling new code, run `pnpm install` and `pnpm db:migrate` first. Also
+check `.env.example` for new variables.
 
 ## Addresses
 
@@ -40,7 +115,7 @@ pnpm dev
 | `pnpm dev`        | Runs all four apps and reloads on change     |
 | `pnpm infra:up`   | Starts Postgres and Redis                    |
 | `pnpm infra:down` | Stops them and keeps the data                |
-| `pnpm db:migrate` | Applies migrations and re-creates routines   |
+| `pnpm db:migrate` | Applies migrations and updates functions     |
 | `pnpm build`      | Builds everything                            |
 | `pnpm typecheck`  | Checks types (builds first)                  |
 | `pnpm test`       | Runs tests                                   |

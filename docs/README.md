@@ -2,7 +2,7 @@
 
 | Doc                                   | Read it to                                         |
 | ------------------------------------- | -------------------------------------------------- |
-| [Getting started](getting-started.md) | Run the project and fix common problems            |
+| [Setup](setup.md)                     | Go from cloning the repo to a running project      |
 | [Architecture](architecture.md)       | See how the parts fit and which rules protect them |
 | [Database](database.md)               | Write migrations, functions and tenant tables      |
 | [Adding a module](adding-a-module.md) | Add a new backend domain                           |

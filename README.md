@@ -4,14 +4,11 @@ Project setup only. Every endpoint, page and database function here is a dummy.
 
 ## Start
 
-Needs Node 24, pnpm and Docker.
+New here? Follow [Setup](docs/setup.md). If you're already set up:
 
 ```bash
 nvm use
-pnpm install
-cp .env.example .env   # first time only, then change the passwords
-pnpm infra:up          # Postgres and Redis
-pnpm db:migrate
+pnpm infra:up   # Postgres and Redis
 pnpm dev
 ```
 
@@ -26,4 +23,4 @@ pnpm dev
 ## Docs
 
 Everything else is in [docs](docs/README.md): architecture, database rules,
-adding a module, planned multi-tenancy, decisions and roadmap.
+adding a module, multi-tenancy, decisions and roadmap.
