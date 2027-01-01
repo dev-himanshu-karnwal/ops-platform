@@ -109,6 +109,9 @@ await this.db.callAsTenant(tenantId, 'hrms', 'example_list');
 next request. Parameters go in an array as the last argument and are sent
 separately from the SQL. Parse the rows with a schema from `@ops/contracts`.
 
+Super admin code uses `AdminDatabase` instead of `Database`. It can run the
+`platform.admin_*` functions and nothing else.
+
 Each call is its own transaction. If several writes must succeed together, put
 them in one function.
 

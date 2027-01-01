@@ -1,6 +1,9 @@
 import { Global, Module } from '@nestjs/common';
-import { Database } from './database.js';
+import { AdminDatabase, Database } from './database.js';
 
 @Global()
-@Module({ providers: [Database], exports: [Database] })
+@Module({
+  providers: [Database, AdminDatabase],
+  exports: [Database, AdminDatabase],
+})
 export class DatabaseModule {}

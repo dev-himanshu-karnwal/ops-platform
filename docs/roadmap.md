@@ -33,6 +33,10 @@ Docker for local use, and Postgres with row-level security. All endpoints and pa
 
 ## Before going live
 
+- A web server (such as nginx or Caddy) in front of the apps, with the app ports
+  closed to the internet. It must add the visitor's real address to
+  `X-Forwarded-For`. Without it, anyone can fake their address and get past the
+  login limit
 - Production Docker images and a deploy pipeline
 - Backups, with a tested restore
 - Logs, monitoring and alerts

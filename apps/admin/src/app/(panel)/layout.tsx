@@ -1,5 +1,6 @@
 'use client';
 
+import { isLoggedOut, useLogout, useMe } from '@ops/api-client';
 import {
   Building2,
   LayoutDashboard,
@@ -10,11 +11,13 @@ import {
   UserRound,
 } from 'lucide-react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { type ReactNode, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Logo } from '@/components/logo';
 import { SupportBanner } from '@/components/support-banner';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { Button } from '@/components/ui';
 
 const MAIN = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -23,13 +26,29 @@ const MAIN = [
   { href: '/activity', label: 'Activity log', icon: ScrollText },
   { href: '/admins', label: 'Super admins', icon: ShieldCheck },
 ];
-const PERSONAL = [
-  { href: '/account', label: 'My account', icon: UserRound },
-  { href: '/login', label: 'Log out', icon: LogOut },
-];
+const ACCOUNT = { href: '/account', label: 'My account', icon: UserRound };
 
 export default function PanelLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const router = useRouter();
+  const me = useMe();
+  const logout = useLogout();
+
+  const loggedOut = isLoggedOut(me.error);
+  useEffect(() => {
+    if (loggedOut) router.replace('/login');
+  }, [loggedOut, router]);
+  // The API checks every call too. This only avoids showing an empty panel.
+  if (loggedOut || me.isPending) return null;
+  if (!me.data) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4">
+        <p role="alert">{me.error.message}</p>
+        <Button onClick={() => me.refetch()}>Try again</Button>
+      </main>
+    );
+  }
+
   const link = ({ href, label, icon: Icon }: (typeof MAIN)[number]) => {
     const current = href === '/' ? path === '/' : path.startsWith(href);
     return (
@@ -51,7 +70,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between p-4 md:pb-5">
           <Logo />
           <span
-            title="Dummy data only. Refresh the page to start again."
+            title="Login and My account are real. Everything else is dummy data, which starts again when you refresh."
             className="rounded-full border border-line px-2 py-0.5 text-xs text-ink3"
           >
             Prototype
@@ -64,7 +83,21 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
           {MAIN.map(link)}
           <div className="flex gap-1 md:mt-auto md:flex-col">
             <ThemeToggle />
-            {PERSONAL.map(link)}
+            {link(ACCOUNT)}
+            <button
+              type="button"
+              disabled={logout.isPending}
+              onClick={() =>
+                logout.mutate(undefined, {
+                  onSuccess: () => window.location.replace('/login'),
+                  onError: (error) => toast.error(error.message),
+                })
+              }
+              className="flex items-center gap-2.5 rounded-lg px-3 py-2 whitespace-nowrap text-ink2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <LogOut size={17} aria-hidden />
+              Log out
+            </button>
           </div>
         </nav>
       </aside>

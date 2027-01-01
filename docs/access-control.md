@@ -208,7 +208,9 @@ never lead to it.
 
 - 2FA is off for now. Its columns exist but nothing uses them. Turn it on before
   going live, because one stolen password opens the controls for every company.
-- Accounts are created with a command on the server.
+- Accounts are created with `pnpm admin:create` on the server.
+- After 5 wrong passwords for one email from one address, that address waits 15
+  minutes. So does an address that tries 30 logins of any kind.
 - A session ends after 1 hour unused, or 12 hours in total.
 - They create companies, suspend them, turn modules on or off, and invite the
   first Owner.
@@ -272,8 +274,8 @@ security.
 
 Each step works and is tested before the next.
 
-1. Super admin login and companies. **The tables and functions are written; the
-   API and pages come next.**
+1. Super admin login and companies. **Login and My account are done; the
+   company pages come next.**
 2. Members, sessions and login for company users, and inviting the first Owner
 3. Departments, locations, managers, roles, end dates and the permission check
 4. Password reset and settings pages

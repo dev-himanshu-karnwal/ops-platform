@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiProvider } from '@ops/api-client';
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { Toaster } from 'sonner';
@@ -15,7 +16,9 @@ const Store = dynamic(
 
 export const Providers = ({ children }: { children: ReactNode }) => (
   <>
-    <Store>{children}</Store>
+    <ApiProvider>
+      <Store>{children}</Store>
+    </ApiProvider>
     <Toaster
       theme={useTheme()}
       position="bottom-right"

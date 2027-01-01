@@ -1,5 +1,5 @@
 import { Injectable, type OnApplicationShutdown } from '@nestjs/common';
-import { databaseConnection } from '@ops/config';
+import { databaseConnection, type DatabaseRole } from '@ops/config';
 import type { ModuleName } from '@ops/contracts';
 import { escapeIdentifier, Pool, type QueryResultRow } from 'pg';
 
@@ -11,11 +11,11 @@ function callSql(module: ModuleName, fn: string, params: SqlParam[]): string {
 }
 
 /** The only way to reach Postgres: calling a module's database functions. */
-@Injectable()
-export class Database implements OnApplicationShutdown {
-  private readonly pool = new Pool({ ...databaseConnection('app'), max: 10 });
+abstract class DatabaseLogin implements OnApplicationShutdown {
+  private readonly pool: Pool;
 
-  constructor() {
+  constructor(role: DatabaseRole) {
+    this.pool = new Pool({ ...databaseConnection(role), max: 10 });
     // Without a listener, a dropped idle connection would crash the process.
     this.pool.on('error', (err) => console.error('Idle database client', err));
   }
@@ -64,5 +64,20 @@ export class Database implements OnApplicationShutdown {
 
   async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
+  }
+}
+
+@Injectable()
+export class Database extends DatabaseLogin {
+  constructor() {
+    super('app');
+  }
+}
+
+/** For super admin code only: it can run `platform.admin_*` and nothing else. */
+@Injectable()
+export class AdminDatabase extends DatabaseLogin {
+  constructor() {
+    super('admin');
   }
 }

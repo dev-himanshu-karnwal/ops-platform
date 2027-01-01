@@ -8,6 +8,10 @@ const envSchema = z.object({
     .string()
     .default('http://localhost:3000,http://localhost:3001')
     .transform((v) => v.split(',')),
+  // Changes to super admin data are only accepted from this address.
+  ADMIN_ORIGIN: z.string().default('http://localhost:3001'),
+  // Off only for local development without HTTPS.
+  COOKIE_SECURE: z.stringbool().default(true),
   DB_HOST: z.string().default('127.0.0.1'),
   DB_PORT: z.coerce.number().default(5433),
   DB_NAME: z.string().default('ops'),
