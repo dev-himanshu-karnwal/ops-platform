@@ -5,11 +5,8 @@ has a `tenant_id`, and Postgres itself hides other companies' rows.
 
 ## Built
 
-- Row-level security, shown on the `platform.dummy_note` table
 - `Database.callAsTenant()`, which sets the tenant for one transaction
-- With no tenant set, tenant tables look empty instead of showing everything
 - Migrations refuse a `tenant_id` table without forced row-level security
-- Tests in `packages/db` proving one tenant can't read or write another's rows
 
 See [Database](database.md) for how to write a tenant table.
 
@@ -25,6 +22,8 @@ row-level security will show the wrong company's data. So:
 
 ## Planned
 
+- **First tenant table:** it brings back `platform.current_tenant_id()` and the
+  tests that one company can't read or write another's rows.
 - **Login and membership:** one person has one login and can belong to several
   companies. Roles belong to the membership, not to the person.
 - **Finding a user's companies:** this happens before a tenant is chosen, so

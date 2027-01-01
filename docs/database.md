@@ -51,7 +51,20 @@ $$;
 
 ## Tenant tables
 
-Copy this pattern from `platform/migrations/0002_dummy_tables.sql`:
+No tenant table exists yet. `platform.users` isn't one, because a person can
+belong to several companies. Before the first one, add this to a `platform`
+migration:
+
+```sql
+CREATE FUNCTION platform.current_tenant_id()
+RETURNS uuid
+LANGUAGE sql STABLE
+AS $$
+  SELECT nullif(current_setting('app.tenant_id', true), '')::uuid;
+$$;
+```
+
+Then use this pattern for every tenant table:
 
 ```sql
 CREATE TABLE hrms.example (
@@ -80,7 +93,7 @@ around the change with `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY`, then turn
 await this.db.call('hrms', 'ping');
 
 // Data that belongs to one company
-await this.db.callAsTenant(tenantId, 'platform', 'dummy_note_list');
+await this.db.callAsTenant(tenantId, 'hrms', 'example_list');
 ```
 
 `callAsTenant` sets the tenant for one transaction only, so it can't leak to the
