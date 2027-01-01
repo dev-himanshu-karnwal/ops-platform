@@ -1,6 +1,6 @@
 # Ops Platform
 
-Project setup only. Every endpoint, page and database function here is a dummy.
+In progress. The admin panel works, except Support access. The rest is setup only.
 
 ## Start
 

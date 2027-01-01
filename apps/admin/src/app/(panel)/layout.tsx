@@ -70,7 +70,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between p-4 md:pb-5">
           <Logo />
           <span
-            title="Login, My account and Tenants are real. Everything else is dummy data, which starts again when you refresh."
+            title="Support access and the dashboard's Needs attention card are dummy data, which starts again when you refresh."
             className="rounded-full border border-line px-2 py-0.5 text-xs text-ink3"
           >
             Prototype

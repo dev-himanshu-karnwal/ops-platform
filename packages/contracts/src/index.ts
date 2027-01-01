@@ -1,3 +1,4 @@
+export * from './activity/index.js';
 export * from './tenant/index.js';
 export * from './health.js';
 export * from './modules.js';

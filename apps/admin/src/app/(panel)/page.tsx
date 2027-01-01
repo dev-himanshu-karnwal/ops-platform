@@ -4,7 +4,7 @@ import { useTenants } from '@ops/api-client';
 import { TENANT_MODULES } from '@ops/contracts';
 import { ChevronRight, Plus } from 'lucide-react';
 import Link from 'next/link';
-import { EventList } from '@/components/event-list';
+import { RecentActivity } from '@/components/activity/recent-activity';
 import { buttonClass, Card, Empty, PageHeader } from '@/components/ui';
 import { type TenantStatus, statusOf } from '@/lib/tenant-status';
 import { plural } from '@/lib/format';
@@ -14,7 +14,7 @@ import { useNow, useStore } from '@/lib/store';
 export default function DashboardPage() {
   const query = useTenants();
   const tenants = query.data;
-  const { tenants: dummyTenants, admins, support, events } = useStore();
+  const { tenants: dummyTenants, support } = useStore();
   const now = useNow();
   const count = (status: TenantStatus) =>
     tenants?.filter((c) => statusOf(c) === status).length;
@@ -32,22 +32,13 @@ export default function DashboardPage() {
     },
   ];
 
-  const attention = [
-    ...admins
-      .filter((a) => a.status === 'active' && !a.twoFactor)
-      .map((a) => ({
-        href: '/admins',
-        text: `${a.name} has no 2FA`,
-        detail: 'They must set it up at the next login.',
-      })),
-    ...support
-      .filter((s) => s.endsAt > now)
-      .map((s) => ({
-        href: '/support',
-        text: `${s.admin} is viewing ${dummyTenants.find((c) => c.slug === s.slug)?.name}`,
-        detail: s.reason,
-      })),
-  ];
+  const attention = support
+    .filter((s) => s.endsAt > now)
+    .map((s) => ({
+      href: '/support',
+      text: `${s.admin} is viewing ${dummyTenants.find((c) => c.slug === s.slug)?.name}`,
+      detail: s.reason,
+    }));
 
   return (
     <>
@@ -79,16 +70,7 @@ export default function DashboardPage() {
         ))}
       </div>
       <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
-        <Card
-          title="Recent activity (dummy data)"
-          action={
-            <Link href="/activity" className="text-gold2 hover:underline">
-              See all
-            </Link>
-          }
-        >
-          <EventList events={events.slice(0, 8)} />
-        </Card>
+        <RecentActivity />
         <div className="grid gap-4">
           <Card title="Needs attention (dummy data)">
             {attention.length ? (

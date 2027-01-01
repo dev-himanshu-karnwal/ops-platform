@@ -25,9 +25,6 @@ export function timeAgo(at: number): string {
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 
-export const isEmail = (text: string) =>
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
-
 /** "Acme & Sons" becomes "acme-sons". */
 export const toSlug = (name: string) =>
   name

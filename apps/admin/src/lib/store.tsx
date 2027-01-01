@@ -9,8 +9,6 @@ import {
 } from 'react';
 import { toast } from 'sonner';
 import {
-  type ActivityEvent,
-  type Admin,
   type Data,
   type DummyTenant,
   HOUR,
@@ -19,8 +17,6 @@ import {
   type SupportAccess,
 } from './data';
 
-type NewEvent = Omit<ActivityEvent, 'id' | 'at' | 'admin'>;
-
 /**
  * Stands in for the API on the pages that aren't connected yet. Changes live in memory, so
  * a page refresh brings the dummy data back.
@@ -28,25 +24,11 @@ type NewEvent = Omit<ActivityEvent, 'id' | 'at' | 'admin'>;
 function useStoreValue() {
   const [data, setData] = useState<Data>(seed);
 
-  /** Changes the data, adds it to the activity log and tells the user. */
-  const commit = (
-    change: (d: Data) => Partial<Data>,
-    event: NewEvent,
-    message: string,
-  ) => {
-    setData((d) => ({
-      ...d,
-      ...change(d),
-      events: [
-        { ...event, id: crypto.randomUUID(), at: Date.now(), admin: ME },
-        ...d.events,
-      ],
-    }));
+  /** Changes the data and tells the user. */
+  const commit = (change: (d: Data) => Partial<Data>, message: string) => {
+    setData((d) => ({ ...d, ...change(d) }));
     toast.success(message);
   };
-  const patchAdmin = (email: string, patch: Partial<Admin>) => (d: Data) => ({
-    admins: d.admins.map((a) => (a.email === email ? { ...a, ...patch } : a)),
-  });
 
   return {
     ...data,
@@ -66,71 +48,16 @@ function useStoreValue() {
             ...d.support,
           ],
         }),
-        {
-          type: 'support',
-          slug: tenant.slug,
-          text: `Opened support access: ${reason}`,
-        },
         `You can view ${tenant.name} for 1 hour`,
       ),
-    endSupport: ({ id, slug, admin }: SupportAccess) =>
+    endSupport: ({ id }: SupportAccess) =>
       commit(
         (d) => ({
           support: d.support.map((s) =>
             s.id === id ? { ...s, endsAt: Date.now() } : s,
           ),
         }),
-        {
-          type: 'support',
-          slug,
-          text:
-            admin === ME
-              ? 'Ended support access'
-              : `Ended ${admin}'s support access`,
-        },
         'Support access ended',
-      ),
-
-    inviteAdmin: (name: string, email: string) =>
-      commit(
-        (d) => ({
-          admins: [
-            ...d.admins,
-            {
-              name,
-              email,
-              status: 'invited',
-              twoFactor: false,
-              lastLogin: null,
-            },
-          ],
-        }),
-        { type: 'admin', text: `Invited ${name} as admin` },
-        `Invitation sent to ${email}`,
-      ),
-    setAdminEnabled: (admin: Admin, enabled: boolean) => {
-      // Someone who never logged in still has to accept the invitation.
-      const before = admin.lastLogin ? 'active' : 'invited';
-      const label = admin.lastLogin ? 'Active' : 'Invited';
-      commit(
-        patchAdmin(admin.email, { status: enabled ? before : 'disabled' }),
-        {
-          type: 'admin',
-          text: `${enabled ? 'Enabled' : 'Disabled'} ${admin.name}`,
-          change: enabled ? ['Disabled', label] : [label, 'Disabled'],
-        },
-        `${admin.name} ${enabled ? 'enabled' : 'disabled'}`,
-      );
-    },
-    resetTwoFactor: (admin: Admin) =>
-      commit(
-        patchAdmin(admin.email, { twoFactor: false }),
-        {
-          type: 'admin',
-          text: `Reset 2FA for ${admin.name}`,
-          change: ['On', 'Must set up again'],
-        },
-        `${admin.name} must set up 2FA at the next login`,
       ),
   };
 }

@@ -274,8 +274,8 @@ security.
 
 Each step works and is tested before the next.
 
-1. Admin login and tenants. **Login, My account and tenants are
-   done; the activity log and admins pages come next.**
+1. Admin login and tenants. **Done**, except inviting admins:
+   they are added with `pnpm admin:create`
 2. Members, sessions and login for members, and inviting the first Owner
 3. Departments, locations, managers, roles, end dates and the permission check
 4. Password reset and settings pages

@@ -13,11 +13,12 @@ common/               Used by more than one feature in this module
   passwords/          Password hashing
   validation/         Request body checks
 admin/
-  admins/             The accounts
+  activity/           The activity log
+  admins/             The accounts, and turning them on or off
   auth/               Log in and log out
   account/            My account
   sessions/           Sessions, their cookie and the login guard
-  tenants/          Tenants, their modules and their status
+  tenants/            Tenants, their modules and their status
   admin-panel.module.ts
 testing/              Helpers for tests, never part of the build
 ```

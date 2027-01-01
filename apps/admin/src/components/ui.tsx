@@ -1,8 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { X } from 'lucide-react';
 import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
-import type { TenantStatus } from '@/lib/tenant-status';
-import type { Admin } from '@/lib/data';
 
 const VARIANTS = {
   default: 'border-line bg-raised text-ink hover:bg-hover',
@@ -98,15 +96,9 @@ export const Card = ({
 const BADGES = {
   active: ['Active', 'bg-ok/15 text-ok'],
   suspended: ['Suspended', 'bg-danger/15 text-danger'],
-  invited: ['Invited', 'bg-gold/20 text-gold2'],
   disabled: ['Disabled', 'bg-hover text-ink2'],
-  ended: ['Ended', 'bg-hover text-ink2'],
 } as const;
-export const Badge = ({
-  status,
-}: {
-  status: TenantStatus | Admin['status'] | 'ended';
-}) => (
+export const Badge = ({ status }: { status: keyof typeof BADGES }) => (
   <span
     className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${BADGES[status][1]}`}
   >

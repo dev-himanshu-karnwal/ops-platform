@@ -26,14 +26,6 @@ export interface DummyTenant {
   suspended: string | null;
 }
 
-export interface Admin {
-  name: string;
-  email: string;
-  status: 'active' | 'invited' | 'disabled';
-  twoFactor: boolean;
-  lastLogin: number | null;
-}
-
 export interface SupportAccess {
   id: string;
   slug: string;
@@ -44,31 +36,9 @@ export interface SupportAccess {
   endsAt: number;
 }
 
-export const EVENT_TYPES = {
-  tenant: 'Tenants',
-  module: 'Modules',
-  support: 'Support access',
-  admin: 'Admins',
-  login: 'Logins',
-} as const;
-export type EventType = keyof typeof EVENT_TYPES;
-
-export interface ActivityEvent {
-  id: string;
-  at: number;
-  admin: string;
-  type: EventType;
-  text: string;
-  slug?: string;
-  /** Value before and after, when something changed. */
-  change?: [before: string, after: string];
-}
-
 export interface Data {
   tenants: DummyTenant[];
-  admins: Admin[];
   support: SupportAccess[];
-  events: ActivityEvent[];
 }
 
 export const MINUTE = 60_000;
@@ -344,44 +314,6 @@ const tenants = TENANTS.map(
   }),
 );
 
-const admins: Admin[] = [
-  {
-    name: ME,
-    email: 'aarav@ops.example',
-    status: 'active',
-    twoFactor: true,
-    lastLogin: ago(0, 1),
-  },
-  {
-    name: 'Neha Kulkarni',
-    email: 'neha@ops.example',
-    status: 'active',
-    twoFactor: true,
-    lastLogin: ago(0, 5),
-  },
-  {
-    name: 'Sam Oduya',
-    email: 'sam@ops.example',
-    status: 'active',
-    twoFactor: true,
-    lastLogin: ago(3),
-  },
-  {
-    name: 'Ritika Bose',
-    email: 'ritika@ops.example',
-    status: 'invited',
-    twoFactor: false,
-    lastLogin: null,
-  },
-  {
-    name: 'Tom Fischer',
-    email: 'tom@ops.example',
-    status: 'disabled',
-    twoFactor: true,
-    lastLogin: ago(96),
-  },
-];
-
 const access = (
   id: number,
   slug: string,
@@ -450,81 +382,4 @@ const support = [
   ),
 ];
 
-const event = (
-  at: number,
-  admin: string,
-  type: EventType,
-  text: string,
-  slug?: string,
-  change?: [string, string],
-) => ({ at, admin, type, text, slug, change });
-
-const nameOf = (slug: string) => tenants.find((c) => c.slug === slug)!.name;
-const staff = [ME, 'Neha Kulkarni', 'Sam Oduya'];
-
-const events: ActivityEvent[] = [
-  ...tenants.flatMap((c, i) => [
-    event(c.createdAt, staff[i % 3]!, 'tenant', `Created ${c.name}`, c.slug),
-    event(
-      c.createdAt + MINUTE,
-      staff[i % 3]!,
-      'tenant',
-      `Invited ${c.owners[0]!.name} as Owner`,
-      c.slug,
-    ),
-  ]),
-  ...support.map((s) =>
-    event(
-      s.startedAt,
-      s.admin,
-      'support',
-      `Opened support access: ${s.reason}`,
-      s.slug,
-    ),
-  ),
-  ...Array.from({ length: 14 }, (_, i) =>
-    event(ago(i, 1 + (i % 5)), staff[i % 3]!, 'login', 'Logged in'),
-  ),
-  event(
-    ago(26),
-    ME,
-    'tenant',
-    `Suspended ${nameOf('atlas')}: invoices unpaid for 60 days`,
-    'atlas',
-    ['Active', 'Suspended'],
-  ),
-  event(
-    ago(40),
-    'Neha Kulkarni',
-    'tenant',
-    `Suspended ${nameOf('lotus')}: asked us to pause the account`,
-    'lotus',
-    ['Active', 'Suspended'],
-  ),
-  event(ago(8), 'Sam Oduya', 'module', 'Changed the Assets module', 'quantum', [
-    'Off',
-    'On',
-  ]),
-  event(ago(15), ME, 'module', 'Changed the CMS module', 'harbor', [
-    'On',
-    'Off',
-  ]),
-  event(
-    ago(52),
-    'Neha Kulkarni',
-    'module',
-    'Changed the CRM module',
-    'sunrise',
-    ['Off', 'On'],
-  ),
-  event(ago(2), ME, 'admin', 'Invited Ritika Bose as admin'),
-  event(ago(95), ME, 'admin', 'Disabled Tom Fischer', undefined, [
-    'Active',
-    'Disabled',
-  ]),
-  event(ago(0, 2), 'Unknown', 'login', 'Wrong password for sam@ops.example'),
-]
-  .sort((a, b) => b.at - a.at)
-  .map((e, i) => ({ ...e, id: `e${i}` }));
-
-export const seed: Data = { tenants, admins, support, events };
+export const seed: Data = { tenants, support };

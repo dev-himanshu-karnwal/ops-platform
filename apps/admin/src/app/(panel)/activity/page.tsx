@@ -1,28 +1,24 @@
 'use client';
 
+import { useActivity, useAdmins } from '@ops/api-client';
+import { ACTIVITY_TYPES, type ActivityType } from '@ops/contracts';
 import { useState } from 'react';
-import { EventList } from '@/components/event-list';
-import { Button, Card, fieldClass, PageHeader } from '@/components/ui';
-import { EVENT_TYPES } from '@/lib/data';
-import { useStore } from '@/lib/store';
-
-const PAGE = 25;
+import { ActivityList } from '@/components/activity/activity-list';
+import { Button, Card, Empty, fieldClass, PageHeader } from '@/components/ui';
+import { ACTIVITY_LABELS } from '@/lib/activity';
+import { useDelayed } from '@/lib/use-delayed';
 
 export default function ActivityPage() {
-  const { events, tenants } = useStore();
   const [search, setSearch] = useState('');
-  const [type, setType] = useState('');
-  const [admin, setAdmin] = useState('');
-  const [limit, setLimit] = useState(PAGE);
-
-  const text = search.trim().toLowerCase();
-  const names = new Map(tenants.map((c) => [c.slug, c.name]));
-  const found = events.filter(
-    (e) =>
-      (!type || e.type === type) &&
-      (!admin || e.admin === admin) &&
-      `${e.text} ${names.get(e.slug ?? '') ?? ''}`.toLowerCase().includes(text),
-  );
+  const [type, setType] = useState<ActivityType | ''>('');
+  const [adminId, setAdminId] = useState('');
+  const admins = useAdmins();
+  const activity = useActivity({
+    search: useDelayed(search.trim()) || undefined,
+    type: type || undefined,
+    adminId: adminId || undefined,
+  });
+  const entries = activity.data?.pages.flatMap((page) => page.entries);
 
   return (
     <>
@@ -34,7 +30,8 @@ export default function ActivityPage() {
         <input
           type="search"
           aria-label="Search activity"
-          placeholder="Search by tenant or action..."
+          placeholder="Search by tenant, admin or email..."
+          maxLength={100}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={`${fieldClass} min-w-0 flex-1 basis-56`}
@@ -42,37 +39,52 @@ export default function ActivityPage() {
         <select
           aria-label="Type"
           value={type}
-          onChange={(e) => setType(e.target.value)}
+          onChange={(e) => setType(e.target.value as ActivityType | '')}
           className={fieldClass}
         >
           <option value="">Every type</option>
-          {Object.entries(EVENT_TYPES).map(([id, label]) => (
+          {ACTIVITY_TYPES.map((id) => (
             <option key={id} value={id}>
-              {label}
+              {ACTIVITY_LABELS[id]}
             </option>
           ))}
         </select>
         <select
           aria-label="Admin"
-          value={admin}
-          onChange={(e) => setAdmin(e.target.value)}
+          value={adminId}
+          onChange={(e) => setAdminId(e.target.value)}
           className={fieldClass}
         >
           <option value="">Everyone</option>
-          {[...new Set(events.map((e) => e.admin))].sort().map((name) => (
-            <option key={name}>{name}</option>
+          {admins.data?.map((admin) => (
+            <option key={admin.id} value={admin.id}>
+              {admin.name}
+            </option>
           ))}
         </select>
       </div>
+      {activity.error && (
+        <p role="alert" className="mb-4 text-danger">
+          {activity.error.message}
+        </p>
+      )}
       <Card>
-        <EventList events={found.slice(0, limit)} />
-      </Card>
-      <div className="mt-4 flex items-center justify-center gap-3 text-ink2">
-        Showing {Math.min(limit, found.length)} of {found.length}
-        {limit < found.length && (
-          <Button onClick={() => setLimit(limit + PAGE)}>Show more</Button>
+        {entries ? (
+          <ActivityList entries={entries} />
+        ) : (
+          <Empty>{activity.error ? 'Nothing to show.' : 'Loading...'}</Empty>
         )}
-      </div>
+      </Card>
+      {activity.hasNextPage && (
+        <div className="mt-4 flex justify-center">
+          <Button
+            disabled={activity.isFetchingNextPage || activity.isPlaceholderData}
+            onClick={() => activity.fetchNextPage()}
+          >
+            Show more
+          </Button>
+        </div>
+      )}
     </>
   );
 }

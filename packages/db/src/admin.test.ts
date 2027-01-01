@@ -148,8 +148,16 @@ test('a session works until logout or until the account is disabled', async () =
   expect(await value('admin_login', other, token(), null, null)).toBe(false);
   expect(await value('admin_set_active', other, me, false, null)).toBe(false);
 
+  const logouts = async () =>
+    (
+      await call('admin_list_activity', null, me, 'login', null, null, 100)
+    ).filter((e) => e.action === 'login.ended').length;
   await call('admin_logout', mine);
   expect(await call('admin_use_session', mine)).toEqual([]);
+  expect(await logouts()).toBe(1);
+  // The session has already ended, so there is nothing to log.
+  await call('admin_logout', mine);
+  expect(await logouts()).toBe(1);
 });
 
 test('changing the password logs out the other devices', async () => {
