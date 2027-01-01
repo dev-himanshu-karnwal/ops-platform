@@ -21,7 +21,7 @@ BEGIN
   INSERT INTO platform.admin_activity_log
     (admin_id, action, target_tenant_id, details, ip)
   VALUES (
-    p_admin_id, 'company.created', v_id,
+    p_admin_id, 'tenant.created', v_id,
     jsonb_build_object(
       'name', btrim(p_name), 'slug', p_slug,
       'timezone', p_timezone, 'modules', p_modules

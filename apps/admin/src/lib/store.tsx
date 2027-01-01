@@ -11,12 +11,10 @@ import { toast } from 'sonner';
 import {
   type ActivityEvent,
   type Admin,
-  type Company,
   type Data,
+  type DummyTenant,
   HOUR,
   ME,
-  MODULES,
-  type ModuleId,
   seed,
   type SupportAccess,
 } from './data';
@@ -24,7 +22,7 @@ import {
 type NewEvent = Omit<ActivityEvent, 'id' | 'at' | 'admin'>;
 
 /**
- * Stands in for the API while this is a prototype. Changes live in memory, so
+ * Stands in for the API on the pages that aren't connected yet. Changes live in memory, so
  * a page refresh brings the dummy data back.
  */
 function useStoreValue() {
@@ -46,12 +44,6 @@ function useStoreValue() {
     }));
     toast.success(message);
   };
-  const patchCompany =
-    (slug: string, patch: (c: Company) => Partial<Company>) => (d: Data) => ({
-      companies: d.companies.map((c) =>
-        c.slug === slug ? { ...c, ...patch(c) } : c,
-      ),
-    });
   const patchAdmin = (email: string, patch: Partial<Admin>) => (d: Data) => ({
     admins: d.admins.map((a) => (a.email === email ? { ...a, ...patch } : a)),
   });
@@ -59,114 +51,13 @@ function useStoreValue() {
   return {
     ...data,
 
-    createCompany: (
-      input: Pick<Company, 'name' | 'slug' | 'timezone' | 'modules'> & {
-        ownerName: string;
-        ownerEmail: string;
-      },
-    ) => {
-      const { ownerName, ownerEmail, ...company } = input;
-      const owner = {
-        name: ownerName,
-        email: ownerEmail,
-        invitedAt: Date.now(),
-        joinedAt: null,
-      };
-      commit(
-        (d) => ({
-          companies: [
-            {
-              ...company,
-              createdAt: Date.now(),
-              members: 0,
-              owners: [owner],
-              suspended: null,
-            },
-            ...d.companies,
-          ],
-        }),
-        {
-          type: 'company',
-          slug: company.slug,
-          text: `Created ${company.name} and invited ${ownerName} as Owner`,
-        },
-        `${company.name} created`,
-      );
-    },
-    editCompany: (company: Company, name: string, timezone: string) =>
-      commit(
-        patchCompany(company.slug, () => ({ name, timezone })),
-        {
-          type: 'company',
-          slug: company.slug,
-          text: 'Changed the company details',
-          change: [
-            `${company.name}, ${company.timezone}`,
-            `${name}, ${timezone}`,
-          ],
-        },
-        'Details saved',
-      ),
-    suspend: (company: Company, reason: string) =>
-      commit(
-        patchCompany(company.slug, () => ({ suspended: reason })),
-        {
-          type: 'company',
-          slug: company.slug,
-          text: `Suspended ${company.name}: ${reason}`,
-          change: ['Active', 'Suspended'],
-        },
-        `${company.name} suspended`,
-      ),
-    reactivate: (company: Company) =>
-      commit(
-        patchCompany(company.slug, () => ({ suspended: null })),
-        {
-          type: 'company',
-          slug: company.slug,
-          text: `Reactivated ${company.name}`,
-          change: ['Suspended', 'Active'],
-        },
-        `${company.name} is active again`,
-      ),
-    toggleModule: (company: Company, id: ModuleId) => {
-      const on = company.modules.includes(id);
-      const { name } = MODULES[id];
-      commit(
-        patchCompany(company.slug, (c) => ({
-          modules: on ? c.modules.filter((m) => m !== id) : [...c.modules, id],
-        })),
-        {
-          type: 'module',
-          slug: company.slug,
-          text: `Changed the ${name} module`,
-          change: on ? ['On', 'Off'] : ['Off', 'On'],
-        },
-        `${name} turned ${on ? 'off' : 'on'}`,
-      );
-    },
-    resendInvitation: (company: Company, email: string) =>
-      commit(
-        patchCompany(company.slug, (c) => ({
-          owners: c.owners.map((o) =>
-            o.email === email ? { ...o, invitedAt: Date.now() } : o,
-          ),
-        })),
-        {
-          type: 'company',
-          slug: company.slug,
-          text: `Sent a new Owner invitation to ${email}`,
-        },
-        'New invitation sent',
-      ),
-
-    openSupport: (company: Company, reason: string) =>
+    openSupport: (tenant: DummyTenant, reason: string) =>
       commit(
         (d) => ({
           support: [
             {
               id: crypto.randomUUID(),
-              slug: company.slug,
+              slug: tenant.slug,
               admin: ME,
               reason,
               startedAt: Date.now(),
@@ -177,10 +68,10 @@ function useStoreValue() {
         }),
         {
           type: 'support',
-          slug: company.slug,
+          slug: tenant.slug,
           text: `Opened support access: ${reason}`,
         },
-        `You can view ${company.name} for 1 hour`,
+        `You can view ${tenant.name} for 1 hour`,
       ),
     endSupport: ({ id, slug, admin }: SupportAccess) =>
       commit(

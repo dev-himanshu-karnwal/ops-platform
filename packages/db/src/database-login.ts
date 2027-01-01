@@ -3,7 +3,8 @@ import { databaseConnection, type DatabaseRole } from '@ops/config';
 import type { ModuleName } from '@ops/contracts';
 import { escapeIdentifier, Pool, type QueryResultRow } from 'pg';
 
-export type SqlParam = string | number | boolean | Date | Buffer | null;
+export type SqlParam =
+  string | string[] | number | boolean | Date | Buffer | null;
 
 function callSql(module: ModuleName, fn: string, params: SqlParam[]): string {
   const marks = params.map((_, i) => `$${i + 1}`).join(', ');

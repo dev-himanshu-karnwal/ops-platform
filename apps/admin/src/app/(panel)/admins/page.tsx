@@ -42,7 +42,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         }}
       >
         <p className="text-ink2">
-          They can create and suspend any company, so invite only people you
+          They can create and suspend any tenant, so invite only people you
           trust.
         </p>
         <Field label="Name" error={tried && nameError}>
@@ -114,7 +114,7 @@ export default function AdminsPage() {
     <>
       <PageHeader
         title="Admins"
-        about="People who run the platform. They are separate from company users."
+        about="People who run the platform. They are separate from a tenant's users."
       >
         <Button variant="primary" icon={Plus} onClick={() => setInviting(true)}>
           Invite

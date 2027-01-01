@@ -40,7 +40,7 @@ export default function LoginPage() {
         <Logo />
         <div>
           <h1 className="font-display text-xl font-bold">Log in</h1>
-          <p className="mt-1 text-ink2">For platform staff only.</p>
+          <p className="mt-1 text-ink2">For admins only.</p>
         </div>
         <Field label="Email">
           <input

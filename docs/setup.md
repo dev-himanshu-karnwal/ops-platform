@@ -90,7 +90,8 @@ them.
 
 - http://localhost:3000 shows `ok`, `up` and `up`.
 - http://localhost:3001 asks you to log in, then shows the admin dashboard.
-  Login and My account are real. The other pages have dummy data for now.
+  Login, My account and Tenants are real. The other pages have dummy data for
+  now.
 - **Send test job** on the web page makes the worker print
   `Hello from the API` in your terminal.
 

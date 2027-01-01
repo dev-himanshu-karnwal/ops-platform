@@ -1,4 +1,4 @@
--- False if there is no such company, or it is already suspended.
+-- False if there is no such tenant, or it is already suspended.
 CREATE OR REPLACE FUNCTION platform.admin_suspend_tenant(
   p_admin_id uuid,
   p_tenant_id uuid,
@@ -20,7 +20,7 @@ BEGIN
   INSERT INTO platform.admin_activity_log
     (admin_id, action, target_tenant_id, details, ip)
   VALUES (
-    p_admin_id, 'company.suspended', p_tenant_id,
+    p_admin_id, 'tenant.suspended', p_tenant_id,
     jsonb_build_object('reason', btrim(p_reason)), p_ip
   );
   RETURN true;

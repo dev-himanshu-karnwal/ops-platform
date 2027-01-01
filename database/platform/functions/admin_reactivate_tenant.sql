@@ -1,4 +1,4 @@
--- False if there is no such company, or it is not suspended.
+-- False if there is no such tenant, or it is not suspended.
 CREATE OR REPLACE FUNCTION platform.admin_reactivate_tenant(
   p_admin_id uuid,
   p_tenant_id uuid,
@@ -16,7 +16,7 @@ BEGIN
   END IF;
 
   INSERT INTO platform.admin_activity_log (admin_id, action, target_tenant_id, ip)
-  VALUES (p_admin_id, 'company.reactivated', p_tenant_id, p_ip);
+  VALUES (p_admin_id, 'tenant.reactivated', p_tenant_id, p_ip);
   RETURN true;
 END;
 $$;

@@ -1,25 +1,9 @@
-/** Dummy data for the prototype. Every person and company here is made up. */
+import { TENANT_MODULES, type TenantModule } from '@ops/contracts';
 
-export const MODULES = {
-  hrms: { name: 'HRMS', about: 'Employees, attendance, leave' },
-  projects: { name: 'Projects', about: 'Projects, tasks, timesheets' },
-  crm: { name: 'CRM', about: 'Contacts, deals, pipeline' },
-  assets: { name: 'Assets', about: 'Devices and tool access' },
-  cms: { name: 'CMS', about: 'Website pages and posts' },
-} as const;
-export type ModuleId = keyof typeof MODULES;
-export const MODULE_IDS = Object.keys(MODULES) as ModuleId[];
-
-export const TIMEZONES = [
-  'Asia/Kolkata',
-  'Asia/Dubai',
-  'Asia/Singapore',
-  'Europe/London',
-  'Europe/Berlin',
-  'America/New_York',
-  'America/Los_Angeles',
-  'Australia/Sydney',
-];
+/**
+ * Dummy data for the pages that aren't connected yet. Every person and tenant
+ * here is made up.
+ */
 
 export interface Owner {
   name: string;
@@ -29,14 +13,14 @@ export interface Owner {
   invitedAt: number;
 }
 
-export interface Company {
+export interface DummyTenant {
   /** Short name used in the address. Never changes. */
   slug: string;
   name: string;
   timezone: string;
   createdAt: number;
   members: number;
-  modules: ModuleId[];
+  modules: TenantModule[];
   owners: Owner[];
   /** Why it is suspended, or null. */
   suspended: string | null;
@@ -61,7 +45,7 @@ export interface SupportAccess {
 }
 
 export const EVENT_TYPES = {
-  company: 'Companies',
+  tenant: 'Tenants',
   module: 'Modules',
   support: 'Support access',
   admin: 'Admins',
@@ -81,7 +65,7 @@ export interface ActivityEvent {
 }
 
 export interface Data {
-  companies: Company[];
+  tenants: DummyTenant[];
   admins: Admin[];
   support: SupportAccess[];
   events: ActivityEvent[];
@@ -90,7 +74,6 @@ export interface Data {
 export const MINUTE = 60_000;
 export const HOUR = 60 * MINUTE;
 export const DAY = 24 * HOUR;
-export const INVITATION_DAYS = 7;
 
 /** The admin this prototype is logged in as. */
 export const ME = 'Aarav Mehta';
@@ -98,15 +81,15 @@ export const ME = 'Aarav Mehta';
 const start = Date.now();
 const ago = (days: number, hours = 0) => start - days * DAY - hours * HOUR;
 
-const all = MODULE_IDS;
+const all = [...TENANT_MODULES];
 // name, slug, timezone, created days ago, members, modules, owner, suspended
-const COMPANIES: [
+const TENANTS: [
   string,
   string,
   string,
   number,
   number,
-  ModuleId[],
+  TenantModule[],
   string,
   string?,
 ][] = [
@@ -322,7 +305,7 @@ const COMPANIES: [
   ],
 ];
 
-const companies = COMPANIES.map(
+const tenants = TENANTS.map(
   ([
     name,
     slug,
@@ -332,7 +315,7 @@ const companies = COMPANIES.map(
     modules,
     owner,
     suspended,
-  ]): Company => ({
+  ]): DummyTenant => ({
     name,
     slug,
     timezone,
@@ -476,16 +459,16 @@ const event = (
   change?: [string, string],
 ) => ({ at, admin, type, text, slug, change });
 
-const nameOf = (slug: string) => companies.find((c) => c.slug === slug)!.name;
+const nameOf = (slug: string) => tenants.find((c) => c.slug === slug)!.name;
 const staff = [ME, 'Neha Kulkarni', 'Sam Oduya'];
 
 const events: ActivityEvent[] = [
-  ...companies.flatMap((c, i) => [
-    event(c.createdAt, staff[i % 3]!, 'company', `Created ${c.name}`, c.slug),
+  ...tenants.flatMap((c, i) => [
+    event(c.createdAt, staff[i % 3]!, 'tenant', `Created ${c.name}`, c.slug),
     event(
       c.createdAt + MINUTE,
       staff[i % 3]!,
-      'company',
+      'tenant',
       `Invited ${c.owners[0]!.name} as Owner`,
       c.slug,
     ),
@@ -505,7 +488,7 @@ const events: ActivityEvent[] = [
   event(
     ago(26),
     ME,
-    'company',
+    'tenant',
     `Suspended ${nameOf('atlas')}: invoices unpaid for 60 days`,
     'atlas',
     ['Active', 'Suspended'],
@@ -513,7 +496,7 @@ const events: ActivityEvent[] = [
   event(
     ago(40),
     'Neha Kulkarni',
-    'company',
+    'tenant',
     `Suspended ${nameOf('lotus')}: asked us to pause the account`,
     'lotus',
     ['Active', 'Suspended'],
@@ -544,67 +527,4 @@ const events: ActivityEvent[] = [
   .sort((a, b) => b.at - a.at)
   .map((e, i) => ({ ...e, id: `e${i}` }));
 
-export const seed: Data = { companies, admins, support, events };
-
-export type CompanyStatus = 'active' | 'waiting' | 'suspended';
-/** "Waiting" means no Owner has accepted the invitation yet. */
-export const statusOf = (c: Company): CompanyStatus =>
-  c.suspended !== null
-    ? 'suspended'
-    : c.owners.some((o) => o.joinedAt !== null)
-      ? 'active'
-      : 'waiting';
-
-export interface Person {
-  name: string;
-  department: string;
-  location: string;
-  role: string;
-}
-
-const FIRST = [
-  'Asha',
-  'Ravi',
-  'Meera',
-  'Karan',
-  'Divya',
-  'Imran',
-  'Pooja',
-  'Vikram',
-  'Tara',
-  'Nitin',
-  'Leela',
-  'Kabir',
-  'Sara',
-  'Manish',
-  'Anya',
-  'Joel',
-];
-const LAST = [
-  'Shah',
-  'Menon',
-  'Das',
-  'Khan',
-  'Reddy',
-  'Bhat',
-  'Kapoor',
-  'Thomas',
-  'Roy',
-  'Jain',
-  'Paul',
-];
-const DEPARTMENTS = ['Engineering', 'Sales', 'HR', 'Finance', 'Operations'];
-const LOCATIONS = ['Delhi', 'Pune', 'Bengaluru'];
-
-/** A company's people, shown only while support access is open. */
-export function peopleOf(company: Company): Person[] {
-  const shift = company.slug.length + company.modules.length;
-  return Array.from({ length: Math.min(company.members, 25) }, (_, i) => ({
-    name:
-      company.owners[i]?.name ??
-      `${FIRST[(i * 3 + shift) % FIRST.length]} ${LAST[(i * 5 + shift) % LAST.length]}`,
-    department: i === 0 ? 'Management' : DEPARTMENTS[(i + shift) % 5]!,
-    location: LOCATIONS[(i * 2 + shift) % 3]!,
-    role: company.owners[i] ? 'Owner' : i < 5 ? 'Manager' : 'Employee',
-  }));
-}
+export const seed: Data = { tenants, admins, support, events };

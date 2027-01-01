@@ -17,7 +17,14 @@ export class RolledBackDatabase {
   ): Promise<QueryResultRow[]> {
     const marks = params.map((_, i) => `$${i + 1}`).join(', ');
     const sql = `SELECT * FROM ${module}.${fn}(${marks})`;
-    return (await this.client.query(sql, params)).rows;
+    // Without this, one refused call would block every later one.
+    await this.client.query('SAVEPOINT before_call');
+    try {
+      return (await this.client.query(sql, params)).rows;
+    } catch (err) {
+      await this.client.query('ROLLBACK TO SAVEPOINT before_call');
+      throw err;
+    }
   }
 
   async stop(): Promise<void> {

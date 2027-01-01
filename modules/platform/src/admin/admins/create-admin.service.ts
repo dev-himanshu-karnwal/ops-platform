@@ -1,9 +1,8 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import type { NewAdmin } from '@ops/contracts';
+import { isDuplicate } from '../../common/database/is-duplicate.js';
 import { PasswordHasher } from '../../common/passwords/password-hasher.js';
 import { AdminRepository } from './admin.repository.js';
-
-const UNIQUE_VIOLATION = '23505';
 
 @Injectable()
 export class CreateAdminService {
@@ -17,7 +16,7 @@ export class CreateAdminService {
     try {
       await this.admins.create(name, email, passwordHash);
     } catch (err) {
-      if ((err as { code?: string }).code !== UNIQUE_VIOLATION) throw err;
+      if (!isDuplicate(err)) throw err;
       throw new ConflictException('This email already has an account.');
     }
   }

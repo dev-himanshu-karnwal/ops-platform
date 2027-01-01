@@ -1,4 +1,4 @@
--- False if there is no such company.
+-- False if there is no such tenant.
 CREATE OR REPLACE FUNCTION platform.admin_set_tenant_module(
   p_admin_id uuid,
   p_tenant_id uuid,

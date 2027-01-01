@@ -61,7 +61,7 @@ $$;
 ## Tenant tables
 
 No tenant table exists yet. `platform.tenants` isn't one: it is the list of
-companies itself. Before the first one, add this to a `platform`
+tenants itself. Before the first one, add this to a `platform`
 migration:
 
 ```sql
@@ -98,10 +98,10 @@ around the change with `ALTER TABLE ... NO FORCE ROW LEVEL SECURITY`, then turn
 ## Calling a function
 
 ```ts
-// Data that belongs to no company
+// Data that belongs to no tenant
 await this.db.call('platform', 'example');
 
-// Data that belongs to one company
+// Data that belongs to one tenant
 await this.db.callAsTenant(tenantId, 'hrms', 'example_list');
 ```
 

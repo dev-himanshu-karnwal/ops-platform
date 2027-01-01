@@ -1,26 +1,26 @@
 'use client';
 
-import type { Company } from '@/lib/data';
+import type { DummyTenant } from '@/lib/data';
 import { useStore } from '@/lib/store';
 import { ActionDialog } from './action-dialog';
 
 export function OpenSupportDialog({
-  company,
+  tenant,
   onClose,
 }: {
-  company: Company;
+  tenant: DummyTenant;
   onClose: () => void;
 }) {
   const { openSupport } = useStore();
   return (
     <ActionDialog
-      title={`View ${company.name}'s data`}
+      title={`View ${tenant.name}'s data`}
       action="Open for 1 hour"
       reason="Why do you need it?"
-      onConfirm={(reason) => openSupport(company, reason)}
+      onConfirm={(reason) => openSupport(tenant, reason)}
       onClose={onClose}
     >
-      You can look but not change anything. The company sees your name and this
+      You can look but not change anything. The tenant sees your name and this
       reason.
     </ActionDialog>
   );

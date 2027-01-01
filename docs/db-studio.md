@@ -37,13 +37,13 @@ The button at the bottom left hides the sidebar.
 
 ## Run as
 
-| Login     | Use it to                                                          |
-| --------- | ------------------------------------------------------------------ |
-| Owner     | Do everyday work. Row-level security applies                       |
-| App       | Check what the API is allowed to do                                |
-| Superuser | See every company's rows. Don't create tables or functions with it |
+| Login     | Use it to                                                         |
+| --------- | ----------------------------------------------------------------- |
+| Owner     | Do everyday work. Row-level security applies                      |
+| App       | Check what the API is allowed to do                               |
+| Superuser | See every tenant's rows. Don't create tables or functions with it |
 
-With a tenant ID filled in, you see what that company sees. Without one, tenant
+With a tenant ID filled in, you see what that tenant sees. Without one, tenant
 tables look empty to the owner.
 
 ## Good to know

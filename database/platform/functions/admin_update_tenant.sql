@@ -1,4 +1,4 @@
--- False if there is no such company.
+-- False if there is no such tenant.
 CREATE OR REPLACE FUNCTION platform.admin_update_tenant(
   p_admin_id uuid,
   p_tenant_id uuid,
@@ -27,7 +27,7 @@ BEGIN
   INSERT INTO platform.admin_activity_log
     (admin_id, action, target_tenant_id, details, ip)
   VALUES (
-    p_admin_id, 'company.updated', p_tenant_id,
+    p_admin_id, 'tenant.updated', p_tenant_id,
     jsonb_build_object(
       'before', jsonb_build_object('name', v_old.name, 'timezone', v_old.timezone),
       'after', jsonb_build_object('name', btrim(p_name), 'timezone', p_timezone)

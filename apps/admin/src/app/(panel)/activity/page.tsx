@@ -9,14 +9,14 @@ import { useStore } from '@/lib/store';
 const PAGE = 25;
 
 export default function ActivityPage() {
-  const { events, companies } = useStore();
+  const { events, tenants } = useStore();
   const [search, setSearch] = useState('');
   const [type, setType] = useState('');
   const [admin, setAdmin] = useState('');
   const [limit, setLimit] = useState(PAGE);
 
   const text = search.trim().toLowerCase();
-  const names = new Map(companies.map((c) => [c.slug, c.name]));
+  const names = new Map(tenants.map((c) => [c.slug, c.name]));
   const found = events.filter(
     (e) =>
       (!type || e.type === type) &&
@@ -34,7 +34,7 @@ export default function ActivityPage() {
         <input
           type="search"
           aria-label="Search activity"
-          placeholder="Search by company or action..."
+          placeholder="Search by tenant or action..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className={`${fieldClass} min-w-0 flex-1 basis-56`}

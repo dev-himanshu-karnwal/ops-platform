@@ -10,7 +10,7 @@ Docker for local use, and Postgres with row-level security. All endpoints and pa
 - Tenants and memberships
 - Login that works across subdomains
 - Roles and permissions
-- Settings and enabled modules per company
+- Settings and enabled modules per tenant
 - Audit log
 - Reliable events (saved with the data, sent by the worker)
 - Tenant isolation tests for every real table

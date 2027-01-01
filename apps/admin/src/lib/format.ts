@@ -27,3 +27,11 @@ export const plural = (n: number, one: string, many = `${one}s`) =>
 
 export const isEmail = (text: string) =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+
+/** "Acme & Sons" becomes "acme-sons". */
+export const toSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .slice(0, 50)
+    .replace(/^-|-$/g, '');

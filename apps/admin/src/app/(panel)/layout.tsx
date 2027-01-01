@@ -21,7 +21,7 @@ import { Button } from '@/components/ui';
 
 const MAIN = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/companies', label: 'Companies', icon: Building2 },
+  { href: '/tenants', label: 'Tenants', icon: Building2 },
   { href: '/support', label: 'Support access', icon: LifeBuoy },
   { href: '/activity', label: 'Activity log', icon: ScrollText },
   { href: '/admins', label: 'Admins', icon: ShieldCheck },
@@ -70,7 +70,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
         <div className="flex items-center justify-between p-4 md:pb-5">
           <Logo />
           <span
-            title="Login and My account are real. Everything else is dummy data, which starts again when you refresh."
+            title="Login, My account and Tenants are real. Everything else is dummy data, which starts again when you refresh."
             className="rounded-full border border-line px-2 py-0.5 text-xs text-ink3"
           >
             Prototype

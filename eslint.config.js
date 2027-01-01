@@ -9,6 +9,25 @@ export default tseslint.config(
   { ignores: ['**/dist/**', '**/.next/**', '**/next-env.d.ts'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  // One thing, one word. See docs/naming.md.
+  {
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...['Identifier[name=', 'Literal[value=', 'JSXText[value='].map(
+          (node) => ({
+            selector: `${node}/compan(y|ies)|super[ _-]?admin/i]`,
+            message: 'Use "tenant" and "admin". See docs/naming.md.',
+          }),
+        ),
+        {
+          selector:
+            'TemplateElement[value.raw=/compan(y|ies)|super[ _-]?admin/i]',
+          message: 'Use "tenant" and "admin". See docs/naming.md.',
+        },
+      ],
+    },
+  },
   // One file, one purpose. See docs/code-structure.md.
   { rules: { 'max-classes-per-file': ['error', 1] } },
   {

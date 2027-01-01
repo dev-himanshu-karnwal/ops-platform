@@ -43,7 +43,7 @@ async function failure(fn: string, ...params: unknown[]) {
 const unique = () => randomUUID().slice(0, 8);
 const newAdmin = (email = `${unique()}@ops.example`): Promise<string> =>
   value('admin_create', 'Test Admin', email, 'hash');
-const newCompany = (admin: string, slug = `test-${unique()}`) =>
+const newTenant = (admin: string, slug = `test-${unique()}`) =>
   value(
     'admin_create_tenant',
     admin,
@@ -53,7 +53,7 @@ const newCompany = (admin: string, slug = `test-${unique()}`) =>
     ['hrms'],
     null,
   );
-const company = async (id: string) =>
+const tenant = async (id: string) =>
   (await call('admin_list_tenants')).find((t) => t.id === id);
 const activity = (tenant: string) =>
   call('admin_list_activity', tenant, null, null, null, null, 50);
@@ -65,9 +65,9 @@ test('the admin role cannot read tables directly', async () => {
   );
 });
 
-test('every company change is logged, and repeating it logs nothing', async () => {
+test('every tenant change is logged, and repeating it logs nothing', async () => {
   const admin = await newAdmin();
-  const id = await newCompany(admin);
+  const id = await newTenant(admin);
   for (let i = 0; i < 2; i++) {
     await call(
       'admin_update_tenant',
@@ -81,7 +81,7 @@ test('every company change is logged, and repeating it logs nothing', async () =
     await call('admin_set_tenant_module', admin, id, 'hrms', false, null);
     await call('admin_suspend_tenant', admin, id, 'Invoices unpaid', null);
   }
-  expect(await company(id)).toMatchObject({
+  expect(await tenant(id)).toMatchObject({
     name: 'Acme Ltd',
     timezone: 'Asia/Dubai',
     modules: ['crm'],
@@ -92,21 +92,21 @@ test('every company change is logged, and repeating it logs nothing', async () =
 
   const log = await activity(id);
   expect(log.map((e) => e.action)).toEqual([
-    'company.reactivated',
-    'company.suspended',
+    'tenant.reactivated',
+    'tenant.suspended',
     'module.turned_off',
     'module.turned_on',
-    'company.updated',
-    'company.created',
+    'tenant.updated',
+    'tenant.created',
   ]);
   expect(log[1]!.details).toEqual({ reason: 'Invoices unpaid' });
   expect(log[4]!.details.before.name).toBe('Acme');
 });
 
-test('bad company details are refused', async () => {
+test('bad tenant details are refused', async () => {
   const admin = await newAdmin();
   const slug = `test-${unique()}`;
-  await newCompany(admin, slug);
+  await newTenant(admin, slug);
   const create = (s: string, modules: string[]) =>
     failure(
       'admin_create_tenant',
@@ -123,7 +123,7 @@ test('bad company details are refused', async () => {
 });
 
 test('a change whose log entry fails is undone', async () => {
-  const id = await newCompany(await newAdmin());
+  const id = await newTenant(await newAdmin());
   const code = await failure(
     'admin_suspend_tenant',
     randomUUID(),
@@ -132,7 +132,7 @@ test('a change whose log entry fails is undone', async () => {
     null,
   );
   expect(code).toBe('23503');
-  expect((await company(id))!.suspended_at).toBeNull();
+  expect((await tenant(id))!.suspended_at).toBeNull();
 });
 
 test('a session works until logout or until the account is disabled', async () => {
@@ -168,16 +168,16 @@ test('changing the password logs out the other devices', async () => {
 
 test('the activity log can be filtered and read page by page', async () => {
   const admin = await newAdmin();
-  const id = await newCompany(admin);
+  const id = await newTenant(admin);
   await call('admin_login_failed', 'nobody@ops.example', null);
   await call('admin_suspend_tenant', admin, id, 'Unpaid', null);
 
   const find = (...filters: unknown[]) =>
     call('admin_list_activity', ...filters);
   const [newest] = await find(id, null, null, null, null, 1);
-  expect(newest.action).toBe('company.suspended');
+  expect(newest.action).toBe('tenant.suspended');
   const next = await find(id, null, null, null, newest.id, 50);
-  expect(next.map((e) => e.action)).toEqual(['company.created']);
+  expect(next.map((e) => e.action)).toEqual(['tenant.created']);
   expect(await find(id, null, 'login', null, null, 50)).toEqual([]);
   expect(await find(null, null, null, 'NOBODY@ops', null, 50)).toHaveLength(1);
 });

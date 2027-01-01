@@ -1,4 +1,4 @@
--- One row per company. Companies are suspended, never deleted.
+-- One row per tenant. Tenants are suspended, never deleted.
 CREATE TABLE platform.tenants (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
   name text NOT NULL CHECK (name = btrim(name) AND length(name) BETWEEN 1 AND 100),
@@ -14,7 +14,7 @@ CREATE TABLE platform.tenants (
   CHECK ((suspended_at IS NULL) = (suspended_reason IS NULL))
 );
 
--- Admins. Separate from company users on purpose.
+-- Admins. Separate from users on purpose.
 CREATE TABLE platform.admins (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
   name text NOT NULL CHECK (name = btrim(name) AND length(name) BETWEEN 1 AND 100),
@@ -49,7 +49,7 @@ CREATE TABLE platform.admin_activity_log (
   -- Empty for a failed login, and for commands run on the server.
   admin_id uuid REFERENCES platform.admins,
   action text NOT NULL,
-  -- Not "tenant_id": the row is about a company, it doesn't belong to it.
+  -- Not "tenant_id": the row is about a tenant, it doesn't belong to it.
   target_tenant_id uuid REFERENCES platform.tenants,
   target_admin_id uuid REFERENCES platform.admins,
   details jsonb NOT NULL DEFAULT '{}',

@@ -17,6 +17,7 @@ admin/
   auth/               Log in and log out
   account/            My account
   sessions/           Sessions, their cookie and the login guard
+  tenants/          Tenants, their modules and their status
   admin-panel.module.ts
 testing/              Helpers for tests, never part of the build
 ```
