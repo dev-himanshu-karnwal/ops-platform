@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2198" height="1684" viewBox="-12 -12 2198 1684">
+  <defs>
+    <linearGradient id="gold">
+      <stop offset="0" stop-color="#897134" />
+      <stop offset="0.5" stop-color="#be9f52" />
+      <stop offset="1" stop-color="#74612d" />
+    </linearGradient>
+  </defs>
+  <!-- The outline keeps the thin lines visible at small sizes -->
+  <g fill="url(#gold)" stroke="url(#gold)" stroke-width="22" stroke-linejoin="round">
+    <path d="M118 1542 1470 692 155 1555Z" />
+    <path d="M155 1556 2152 810 140 1597Z" />
+    <path d="M912 272 1425 1086 1750 1613 1408 1090 912 322Z" />
+    <path d="M282 20 672 638 1293 1630H1258L1240 1600 656 640Z" />
+    <path d="M20 1630 42 1597H1274L1293 1630Z" />
+    <path d="M20 1630 912 272V322L118 1542 155 1555 140 1597Z" />
+  </g>
+</svg>

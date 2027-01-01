@@ -9,6 +9,7 @@ import {
   Terminal,
   X,
 } from 'lucide-react';
+import Image from 'next/image';
 import { useRef, useState } from 'react';
 import {
   Group,
@@ -17,6 +18,7 @@ import {
   usePanelRef,
 } from 'react-resizable-panels';
 import { toast } from 'sonner';
+import icon from '@/app/icon.svg';
 import { api } from '@/lib/api';
 import { useStored } from '@/lib/stored';
 import {
@@ -185,15 +187,7 @@ export function Studio() {
   return (
     <div className="flex h-screen flex-col">
       <header className="relative flex h-12 shrink-0 items-center gap-3 border-b border-line bg-panel px-3">
-        <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden>
-          <path
-            d="M12 3 22 21H2Z"
-            fill="none"
-            stroke="var(--color-gold2)"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <Image src={icon} alt="DCT" className="h-7 w-auto shrink-0" />
         <h1 className="shrink-0 font-display font-bold">DB Studio</h1>
         <SessionControls session={session} onChange={setSession} />
         <Progress />

@@ -3,6 +3,8 @@
 import { usePing, useTestJob } from '@ops/api-client';
 import { MODULES, type ModuleName } from '@ops/contracts';
 import { Button, Card } from '@ops/ui';
+import Image from 'next/image';
+import icon from './icon.svg';
 
 function ModuleCard({ name }: { name: ModuleName }) {
   const { data, error } = usePing(name);
@@ -17,7 +19,10 @@ export default function HomePage() {
   const job = useTestJob();
   return (
     <main className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-2xl font-semibold">Web app (test page)</h1>
+      <h1 className="mb-6 flex items-center gap-3 text-2xl font-semibold">
+        <Image src={icon} alt="DCT" className="h-10 w-auto" />
+        Web app (test page)
+      </h1>
       <div className="grid gap-4 sm:grid-cols-2">
         {MODULES.map((name) => (
           <ModuleCard key={name} name={name} />
