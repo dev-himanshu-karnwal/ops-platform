@@ -143,6 +143,8 @@ over the file. Backend values are validated in `packages/config`.
 
 ## Common problems
 
+- **Unsupported engine, or `node -v` isn't 24:** run `nvm use`. Each new terminal
+  starts with your default Node version.
 - **Password authentication failed after changing `.env`:** the logins are only
   created when the Postgres volume is new. Change the password inside Postgres,
   or recreate the volume if you can lose the local data.
