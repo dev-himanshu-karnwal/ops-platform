@@ -10,7 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   Group,
   Panel,
@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import icon from '@/app/icon.svg';
 import { api } from '@/lib/api';
+import { useQueryTabs } from '@/lib/query-tabs';
 import { useStored } from '@/lib/stored';
 import {
   LOGINS,
@@ -28,11 +29,10 @@ import {
   sessionSchema,
 } from '@/lib/types';
 import { BackupsView } from './backups-view';
-import type { EditorHandle } from './editor';
 import { Sidebar } from './sidebar';
 import { SqlView } from './sql-view';
 import { TableView } from './table-view';
-import { Button, Divider, Empty, fieldClass } from './ui';
+import { Divider, Empty, fieldClass, TabStrip } from './ui';
 
 const LOGIN_LABELS = {
   owner: 'Owner (RLS applies)',
@@ -143,7 +143,7 @@ export function Studio() {
   const [schemaName, setSchemaName] = useStored('schema', '');
   const [tabs, setTabs] = useState<OpenTable[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
-  const editor = useRef<EditorHandle>(null);
+  const queries = useQueryTabs();
   const sidebar = usePanelRef();
   const layout = useDefaultLayout({
     id: 'db-studio-main',
@@ -253,8 +253,10 @@ export function Studio() {
               }
               onFunction={(f) => {
                 setView('sql');
-                editor.current?.append(`${f.definition.trim()};\n`);
-                toast.success(`${f.name} added to the editor`);
+                queries.open(
+                  `${f.definition.trim()};\n`,
+                  `${schema!.name}.${f.name}`,
+                );
               }}
               onRefresh={() => objects.refetch()}
             />
@@ -264,42 +266,28 @@ export function Studio() {
             <main className="relative h-full">
               <div className={layer(view === 'sql')}>
                 <SqlView
-                  editor={editor}
+                  queries={queries}
                   session={session}
                   objects={objects.data ?? NO_OBJECTS}
                 />
               </div>
               <div className={`${layer(view === 'tables')} flex flex-col`}>
                 {tabs.length > 0 && (
-                  <div className="flex shrink-0 overflow-x-auto border-b border-line bg-panel">
-                    {tabs.map((t) => {
-                      const id = idOf(t);
-                      const current = id === activeId;
-                      return (
-                        <div
-                          key={id}
-                          className={`flex items-center gap-1 border-r border-b-2 border-r-line pr-1.5 ${current ? 'border-b-gold2 bg-bg' : 'border-b-transparent text-ink2 hover:bg-hover'}`}
-                        >
-                          <button
-                            type="button"
-                            aria-current={current || undefined}
-                            onClick={() => setActiveId(id)}
-                            className="py-2 pl-3 text-xs whitespace-nowrap"
-                          >
-                            <span className="text-ink3">{t.schema}.</span>
-                            {t.name}
-                          </button>
-                          <Button
-                            variant="ghost"
-                            icon={X}
-                            title={`Close ${id}`}
-                            className="size-5!"
-                            onClick={() => closeTable(id)}
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
+                  <TabStrip
+                    tabs={tabs.map((t) => ({
+                      id: idOf(t),
+                      name: idOf(t),
+                      label: (
+                        <>
+                          <span className="text-ink3">{t.schema}.</span>
+                          {t.name}
+                        </>
+                      ),
+                    }))}
+                    activeId={activeId}
+                    onSelect={setActiveId}
+                    onClose={closeTable}
+                  />
                 )}
                 <div className="relative min-h-0 flex-1">
                   {tabs.map((t) => (

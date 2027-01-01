@@ -15,6 +15,9 @@ const envSchema = z.object({
   DB_TLS: z.stringbool().default(true),
   DB_APP_USER: z.string(),
   DB_APP_PASSWORD: z.string(),
+  // Runs the super admin functions, which the app login can't.
+  DB_ADMIN_USER: z.string().optional(),
+  DB_ADMIN_PASSWORD: z.string().optional(),
   // Only `pnpm db:migrate` needs these. Never give them to a running app.
   DB_OWNER_USER: z.string().optional(),
   DB_OWNER_PASSWORD: z.string().optional(),
@@ -44,21 +47,22 @@ export function getEnv(): Env {
   return cached;
 }
 
-export type DatabaseRole = 'app' | 'owner' | 'superuser';
+export type DatabaseRole = 'app' | 'admin' | 'owner' | 'superuser';
 
 /**
  * Complete Postgres connection for one role. `app` may only execute functions,
- * `owner` creates and owns everything, and `superuser` bypasses row-level
- * security, so it is for local tools only.
+ * and `admin` only the super admin ones. `owner` creates and owns everything,
+ * and `superuser` bypasses row-level security, so it is for local tools only.
  */
 export function databaseConnection(role: DatabaseRole) {
   const env = getEnv();
-  const login = {
+  const { user, password } = {
     app: { user: env.DB_APP_USER, password: env.DB_APP_PASSWORD },
+    admin: { user: env.DB_ADMIN_USER, password: env.DB_ADMIN_PASSWORD },
     owner: { user: env.DB_OWNER_USER, password: env.DB_OWNER_PASSWORD },
     superuser: { user: 'postgres', password: env.DB_SUPERUSER_PASSWORD },
   }[role];
-  if (!login.user || !login.password) {
+  if (!user || !password) {
     throw new Error(`Database login for "${role}" is not set`);
   }
   return {
@@ -66,7 +70,8 @@ export function databaseConnection(role: DatabaseRole) {
     port: env.DB_PORT,
     database: env.DB_NAME,
     ssl: env.DB_TLS,
-    ...login,
+    user,
+    password,
   };
 }
 

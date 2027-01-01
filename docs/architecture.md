@@ -67,7 +67,7 @@ interface in a shared package. Don't reach into the other module.
 
 ## Shared data: users, roles, permissions
 
-> Planned. The tables don't exist yet.
+> Planned. Only companies (`tenants`) and super admins have tables so far.
 
 The `platform` module owns everything common: tenants, users, memberships,
 roles, permissions and settings. Other modules never keep their own copy.

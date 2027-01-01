@@ -14,6 +14,7 @@
   "scripts": {
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
+    "db:roles": "docker compose exec -T postgres sh /docker-entrypoint-initdb.d/create-roles.sh",
     "db:migrate": "tsc -b packages/db && node packages/db/dist/migrate.js",
     "dev": "tsc -b && concurrently -k -n tsc,api,worker,web,admin -c gray,green,yellow,blue,magenta \"tsc -b -w --preserveWatchOutput\" \"node --watch apps/api/dist/main.js\" \"node --watch apps/worker/dist/main.js\" \"pnpm --filter @ops/web dev\" \"pnpm --filter @ops/admin dev\"",
     "studio": "tsc -b packages/config && pnpm --filter @ops/db-studio dev",

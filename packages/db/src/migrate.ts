@@ -3,6 +3,7 @@
  *   migrations/*.sql   once each, in name order
  *   functions/*.sql    on every run (one CREATE OR REPLACE per file)
  * The app role is then granted EXECUTE only, so it can never touch tables.
+ * platform.admin_* functions go to the admin role instead.
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,6 +22,8 @@ function sqlFiles(dir: string): { name: string; sql: string }[] {
 }
 
 const appRole = escapeIdentifier(getEnv().DB_APP_USER);
+const adminUser = databaseConnection('admin').user;
+const adminRole = escapeIdentifier(adminUser);
 const db = new Client(databaseConnection('owner'));
 await db.connect();
 
@@ -45,6 +48,15 @@ try {
   );
   if (role.rowCount) {
     throw new Error('The owner role would bypass row-level security');
+  }
+
+  const admin = await db.query('SELECT 1 FROM pg_roles WHERE rolname = $1', [
+    adminUser,
+  ]);
+  if (!admin.rowCount) {
+    throw new Error(
+      'The admin login is missing: run pnpm infra:up, then pnpm db:roles',
+    );
   }
 
   for (const module of MODULES) {
@@ -87,6 +99,17 @@ try {
     console.log(
       `${module}: ${pending.length} migration(s), ${functions.length} function(s)`,
     );
+  }
+
+  const adminFunctions = await db.query<{ signature: string }>(
+    `SELECT oid::regprocedure::text AS signature FROM pg_proc
+     WHERE pronamespace = 'platform'::regnamespace
+       AND starts_with(proname, 'admin_')`,
+  );
+  await db.query(`GRANT USAGE ON SCHEMA platform TO ${adminRole}`);
+  for (const { signature } of adminFunctions.rows) {
+    await db.query(`REVOKE EXECUTE ON FUNCTION ${signature} FROM ${appRole}`);
+    await db.query(`GRANT EXECUTE ON FUNCTION ${signature} TO ${adminRole}`);
   }
 
   const unprotected = await db.query<{ name: string }>(

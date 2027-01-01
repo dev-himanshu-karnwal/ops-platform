@@ -132,11 +132,13 @@ export const restoreBackup = (name: string) =>
     const env = getEnv();
     if (!env.DB_OWNER_USER) throw new Error('DB_OWNER_USER is not set');
     const temporary = `${env.DB_NAME}_restoring`;
-    const [db, temp, owner, app] = [
+    if (!env.DB_ADMIN_USER) throw new Error('DB_ADMIN_USER is not set');
+    const [db, temp, owner, app, superAdmin] = [
       env.DB_NAME,
       temporary,
       env.DB_OWNER_USER,
       env.DB_APP_USER,
+      env.DB_ADMIN_USER,
     ].map(escapeIdentifier);
     const admin = (...statements: string[]) =>
       inContainer([
@@ -158,7 +160,7 @@ export const restoreBackup = (name: string) =>
         `DROP DATABASE IF EXISTS ${temp} WITH (FORCE)`,
         `CREATE DATABASE ${temp} OWNER ${owner} TEMPLATE template0`,
         `REVOKE ALL ON DATABASE ${temp} FROM PUBLIC`,
-        `GRANT CONNECT ON DATABASE ${temp} TO ${app}`,
+        `GRANT CONNECT ON DATABASE ${temp} TO ${app}, ${superAdmin}`,
       );
       await inContainer(
         ['pg_restore', '-U', 'postgres', '-d', temporary, '--exit-on-error'],

@@ -9,8 +9,6 @@ import { basicSetup } from 'codemirror';
 import { type Ref, useEffect, useImperativeHandle, useRef } from 'react';
 import type { SchemaObjects } from '@/lib/types';
 
-const KEY = 'db-studio:editor';
-
 const theme = [
   EditorView.theme(
     {
@@ -59,7 +57,7 @@ export interface EditorHandle {
   /** Selected text, or an empty string. */
   selection: () => string;
   cursor: () => number;
-  append: (text: string) => void;
+  focus: () => void;
 }
 
 const language = (objects: SchemaObjects[]) =>
@@ -75,13 +73,18 @@ const language = (objects: SchemaObjects[]) =>
 
 export function Editor({
   ref,
+  initialText,
   objects,
+  onChange,
   onRun,
   onRunAll,
   onSelecting,
 }: {
   ref: Ref<EditorHandle>;
+  /** Read once, when the editor opens. */
+  initialText: string;
   objects: SchemaObjects[];
+  onChange: (text: string) => void;
   onRun: () => void;
   onRunAll: () => void;
   /** Whether any text is selected, when that changes. */
@@ -90,9 +93,10 @@ export function Editor({
   const parent = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView>(null);
   const languageSlot = useRef(new Compartment());
-  const actions = useRef({ onRun, onRunAll, onSelecting });
+  const start = useRef(initialText);
+  const actions = useRef({ onChange, onRun, onRunAll, onSelecting });
   useEffect(() => {
-    actions.current = { onRun, onRunAll, onSelecting };
+    actions.current = { onChange, onRun, onRunAll, onSelecting };
   });
 
   useEffect(() => {
@@ -102,7 +106,7 @@ export function Editor({
     };
     const editor = new EditorView({
       parent: parent.current!,
-      doc: localStorage.getItem(KEY) ?? 'SELECT * FROM platform.users;\n',
+      doc: start.current,
       extensions: [
         Prec.highest(
           keymap.of([
@@ -120,7 +124,7 @@ export function Editor({
             actions.current.onSelecting(!empty);
           }
           if (update.docChanged) {
-            localStorage.setItem(KEY, update.state.doc.toString());
+            actions.current.onChange(update.state.doc.toString());
           }
         }),
       ],
@@ -142,17 +146,7 @@ export function Editor({
       return state.sliceDoc(state.selection.main.from, state.selection.main.to);
     },
     cursor: () => view.current!.state.selection.main.head,
-    append: (text) => {
-      const editor = view.current!;
-      const end = editor.state.doc.length;
-      const gap = end === 0 ? '' : '\n\n';
-      editor.dispatch({
-        changes: { from: end, insert: gap + text },
-        selection: { anchor: end + gap.length },
-        scrollIntoView: true,
-      });
-      editor.focus();
-    },
+    focus: () => view.current!.focus(),
   }));
 
   return <div ref={parent} className="h-full overflow-hidden" />;

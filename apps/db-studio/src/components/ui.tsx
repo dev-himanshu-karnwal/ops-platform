@@ -1,5 +1,5 @@
-import { LoaderCircle, type LucideIcon } from 'lucide-react';
-import type { ComponentProps, ReactNode } from 'react';
+import { LoaderCircle, type LucideIcon, X } from 'lucide-react';
+import { type ComponentProps, type ReactNode, useEffect, useRef } from 'react';
 import { Separator } from 'react-resizable-panels';
 
 const VARIANTS = {
@@ -80,6 +80,58 @@ export const Skeleton = ({ rows }: { rows: number }) => (
     ))}
   </div>
 );
+
+/** `children` go after the last tab, such as a button to add one. */
+export function TabStrip({
+  tabs,
+  activeId,
+  onSelect,
+  onClose,
+  children,
+}: {
+  tabs: { id: string; label: ReactNode; name: string }[];
+  activeId: string | null;
+  onSelect: (id: string) => void;
+  onClose: (id: string) => void;
+  children?: ReactNode;
+}) {
+  const activeTab = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    activeTab.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeId]);
+
+  return (
+    <div className="flex shrink-0 items-center overflow-x-auto border-b border-line bg-panel">
+      {tabs.map(({ id, label, name }) => {
+        const current = id === activeId;
+        return (
+          <div
+            key={id}
+            ref={current ? activeTab : undefined}
+            className={`flex shrink-0 items-center gap-1 border-r border-b-2 border-r-line pr-1.5 ${current ? 'border-b-gold2 bg-bg' : 'border-b-transparent text-ink2 hover:bg-hover'}`}
+          >
+            <button
+              type="button"
+              aria-current={current || undefined}
+              onClick={() => onSelect(id)}
+              className="py-2 pl-3 text-xs whitespace-nowrap"
+            >
+              {label}
+            </button>
+            <Button
+              variant="ghost"
+              icon={X}
+              title={`Close ${name}`}
+              className="size-5!"
+              onClick={() => onClose(id)}
+            />
+          </div>
+        );
+      })}
+      {children}
+    </div>
+  );
+}
 
 /** Drag to resize, double-click to reset, arrow keys when focused. */
 export const Divider = ({ label }: { label: string }) => (

@@ -15,9 +15,12 @@ Open http://localhost:3002. It's made for a laptop or desktop.
 - **Run SQL:** the selected text or the statement at the cursor with
   `Cmd/Ctrl + Enter`, or the whole script with `Cmd/Ctrl + Shift + Enter`.
   **Stop** cancels a running query.
+- **Query tabs:** `+` opens a new one. Each tab keeps its own text and results,
+  and its query keeps running while you use another tab. The text is still there
+  after a refresh; the results aren't.
 - **Browse:** choose a schema at the top of the sidebar. Its tables, views and
   functions are in folders you can open and close. Each table opens in its own
-  tab, and a function opens in the SQL editor.
+  tab, and so does each function, in the SQL editor.
 - **Edit rows:** double-click a cell, add a row, or select rows and delete them.
   Editing and deleting need a primary key.
 - **Back up and restore:** in the **Backups** tab.

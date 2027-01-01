@@ -10,6 +10,8 @@ services:
       DB_OWNER_PASSWORD: ${DB_OWNER_PASSWORD:?set it in .env}
       DB_APP_USER: ${DB_APP_USER:?set it in .env}
       DB_APP_PASSWORD: ${DB_APP_PASSWORD:?set it in .env}
+      DB_ADMIN_USER: ${DB_ADMIN_USER:?set it in .env}
+      DB_ADMIN_PASSWORD: ${DB_ADMIN_PASSWORD:?set it in .env}
     ports:
       - 127.0.0.1:${DB_PORT:-5433}:5432
     volumes:

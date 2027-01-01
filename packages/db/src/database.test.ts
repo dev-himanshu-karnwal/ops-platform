@@ -13,13 +13,16 @@ test('the app can call a database function', async () => {
   expect(rows[0]?.module).toBe('platform');
 });
 
-test('the app role cannot read tables directly', async () => {
+test('the app role cannot read tables or run super admin functions', async () => {
   const client = new Client(databaseConnection('app'));
   await client.connect();
   try {
-    await expect(client.query('SELECT * FROM platform.users')).rejects.toThrow(
-      'permission denied',
-    );
+    await expect(
+      client.query('SELECT * FROM platform.tenants'),
+    ).rejects.toThrow('permission denied for table');
+    await expect(
+      client.query('SELECT * FROM platform.admin_list()'),
+    ).rejects.toThrow('permission denied for function');
   } finally {
     await client.end();
   }

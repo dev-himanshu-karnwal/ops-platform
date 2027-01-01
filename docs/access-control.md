@@ -1,6 +1,7 @@
 # Login, roles and permissions
 
-**Status: proposed. Nothing here is built yet.**
+**Status: in progress.** Only the super admin and company tables are written. See
+[Build order](#build-order).
 
 This design decides who can log in, which company they are in, and what they can
 see and do there.
@@ -205,7 +206,10 @@ the field out of its answer; the page doesn't just hide it.
 A separate app, address, login, account table and session. A company role can
 never lead to it.
 
-- 2FA is required. The first account is created with a command on the server.
+- 2FA is off for now. Its columns exist but nothing uses them. Turn it on before
+  going live, because one stolen password opens the controls for every company.
+- Accounts are created with a command on the server.
+- A session ends after 1 hour unused, or 12 hours in total.
 - They create companies, suspend them, turn modules on or off, and invite the
   first Owner.
 - They can't see company data by default. To help a customer they open read-only
@@ -229,8 +233,7 @@ security.
 | `users`                   | Name, email, password hash, active                                   | No          |
 | `sessions`                | User, hashed ID, last used, end time                                 | No          |
 | `password_resets`         | User, hashed link, end time                                          | No          |
-| `tenants`                 | Name, short name for the address, timezone, status                   | No          |
-| `tenant_modules`          | Modules turned on                                                    | Yes         |
+| `tenants`                 | Name, short name for the address, timezone, modules, suspension      | No          |
 | `departments`             | Name                                                                 | Yes         |
 | `locations`               | Name                                                                 | Yes         |
 | `members`                 | User, manager, department, location, status, end date                | Yes         |
@@ -259,23 +262,22 @@ security.
 
 ## Pages
 
-| App   | Pages                                                                             |
-| ----- | --------------------------------------------------------------------------------- |
-| Web   | Log in, forgot password, accept invitation, choose company, my account            |
-| Web   | Settings: members, departments, locations, roles and their grid, activity log     |
-| Admin | Log in with 2FA, companies, company details and modules, support access, activity |
+| App   | Pages                                                                         |
+| ----- | ----------------------------------------------------------------------------- |
+| Web   | Log in, forgot password, accept invitation, choose company, my account        |
+| Web   | Settings: members, departments, locations, roles and their grid, activity log |
+| Admin | Log in, companies, company details and modules, support access, activity      |
 
 ## Build order
 
 Each step works and is tested before the next.
 
-1. Companies, members, sessions, log in and log out
-2. Departments, locations, managers, roles, end dates and the permission check
-3. Invitations and password reset
-4. Settings pages
-5. Super admin app
-
-Until step 5, a command creates a test company and its first Owner.
+1. Super admin login and companies. **The tables and functions are written; the
+   API and pages come next.**
+2. Members, sessions and login for company users, and inviting the first Owner
+3. Departments, locations, managers, roles, end dates and the permission check
+4. Password reset and settings pages
+5. Support access
 
 ### Tests that must pass
 

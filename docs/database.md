@@ -4,7 +4,7 @@ Postgres 18, no ORM. One database, with one schema per module.
 
 ```
 database/
-  create-roles.sh      creates the two logins, once
+  create-roles.sh      creates the three logins
   <module>/
     migrations/        tables and data changes, each runs once
     functions/         applied on every run
@@ -15,11 +15,18 @@ nothing changes.
 
 ## Logins
 
-| Login           | Can do                                 | Used by               |
-| --------------- | -------------------------------------- | --------------------- |
-| `postgres`      | Everything                             | First-time setup only |
-| `DB_OWNER_USER` | Owns all schemas, tables and functions | `pnpm db:migrate`     |
-| `DB_APP_USER`   | Execute functions, nothing else        | API                   |
+| Login           | Can do                                    | Used by                     |
+| --------------- | ----------------------------------------- | --------------------------- |
+| `postgres`      | Everything                                | First-time setup only       |
+| `DB_OWNER_USER` | Owns all schemas, tables and functions    | `pnpm db:migrate`           |
+| `DB_APP_USER`   | Execute functions, nothing else           | API                         |
+| `DB_ADMIN_USER` | Execute `platform.admin_*` functions only | Super admin part of the API |
+
+The app login can't run `platform.admin_*` functions. The name decides this, so
+start every super admin function with `admin_`, and no other function.
+
+`create-roles.sh` runs by itself on a new volume. When a login is added later,
+run `pnpm infra:up`, then `pnpm db:roles`. It only creates what is missing.
 
 On a hosted Postgres, run the SQL from `create-roles.sh` yourself. The owner must
 not be a superuser or have `BYPASSRLS`, or tenant isolation stops working. The
@@ -51,8 +58,8 @@ $$;
 
 ## Tenant tables
 
-No tenant table exists yet. `platform.users` isn't one, because a person can
-belong to several companies. Before the first one, add this to a `platform`
+No tenant table exists yet. `platform.tenants` isn't one: it is the list of
+companies itself. Before the first one, add this to a `platform`
 migration:
 
 ```sql

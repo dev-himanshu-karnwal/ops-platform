@@ -17,6 +17,9 @@ export function save(key: string, value: unknown): void {
   }
 }
 
+export const remove = (key: string) =>
+  localStorage.removeItem(`db-studio:${key}`);
+
 /** Like useState, but remembered in this browser. */
 export function useStored<T>(key: string, initial: T) {
   const [value, setValue] = useState(() => load(key, initial));

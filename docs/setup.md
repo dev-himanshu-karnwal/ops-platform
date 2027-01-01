@@ -116,6 +116,7 @@ check `.env.example` for new variables.
 | `pnpm infra:up`   | Starts Postgres and Redis                                 |
 | `pnpm infra:down` | Stops them and keeps the data                             |
 | `pnpm db:migrate` | Applies migrations and updates functions                  |
+| `pnpm db:roles`   | Creates database logins that were added later             |
 | `pnpm studio`     | Starts [DB Studio](db-studio.md) on http://localhost:3002 |
 | `pnpm build`      | Builds everything                                         |
 | `pnpm typecheck`  | Checks types (builds first)                               |
@@ -140,6 +141,7 @@ over the file. Backend values are validated in `packages/config`.
 | `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup, and by DB Studio            |
 | `DB_OWNER_USER`, `DB_OWNER_PASSWORD`         | Used by `pnpm db:migrate` only. Never give them to a running app |
 | `DB_APP_USER`, `DB_APP_PASSWORD`             | The restricted login the API uses                                |
+| `DB_ADMIN_USER`, `DB_ADMIN_PASSWORD`         | Runs the super admin functions only                              |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                                  |
 
 ## Common problems
@@ -149,6 +151,9 @@ over the file. Backend values are validated in `packages/config`.
 - **Password authentication failed after changing `.env`:** the logins are only
   created when the Postgres volume is new. Change the password inside Postgres,
   or recreate the volume if you can lose the local data.
+- **`The admin login is missing`:** your database is older than that login. Add
+  `DB_ADMIN_USER` and `DB_ADMIN_PASSWORD` to `.env`, then run `pnpm infra:up`,
+  `pnpm db:roles` and `pnpm db:migrate`.
 - **`function ... does not exist`:** run `pnpm db:migrate`. If it still fails,
   check the number and types of the parameters.
 - **Port already in use:** stop the other program. For Postgres, Redis or the API,

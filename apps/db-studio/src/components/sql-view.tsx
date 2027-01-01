@@ -6,21 +6,48 @@ import {
   History,
   ListVideo,
   Play,
+  Plus,
   Square,
   Terminal,
 } from 'lucide-react';
-import { type Ref, useEffect, useRef, useState } from 'react';
-import { Group, Panel, useDefaultLayout } from 'react-resizable-panels';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import {
+  Group,
+  type Layout,
+  Panel,
+  useDefaultLayout,
+  useGroupRef,
+} from 'react-resizable-panels';
 import { toast } from 'sonner';
 import { api } from '@/lib/api';
-import { addHistory, loadHistory } from '@/lib/history';
+import { addHistory, type HistoryEntry, loadHistory } from '@/lib/history';
+import { loadText, type QueryTabs, saveText } from '@/lib/query-tabs';
 import { dangerOf, splitStatements, statementAt } from '@/lib/sql';
 import { useStored } from '@/lib/stored';
 import type { SchemaObjects, Session } from '@/lib/types';
 import { Editor, type EditorHandle } from './editor';
 import { useConfirm } from './providers';
 import { Results } from './results';
-import { Button, Divider, Empty, ErrorText, fieldClass, Spinner } from './ui';
+import {
+  Button,
+  Divider,
+  Empty,
+  ErrorText,
+  fieldClass,
+  Spinner,
+  TabStrip,
+} from './ui';
+
+/** What every query tab has in common. */
+interface Shared {
+  maxRows: number;
+  setMaxRows: (rows: number) => void;
+  history: HistoryEntry[];
+  setHistory: (history: HistoryEntry[]) => void;
+  layout: ReturnType<typeof useDefaultLayout>;
+  lastLayout: RefObject<Layout | null>;
+  openQuery: (sql: string) => void;
+}
 
 function Running({ since }: { since: number }) {
   const [now, setNow] = useState(since);
@@ -36,26 +63,39 @@ function Running({ since }: { since: number }) {
   );
 }
 
-export function SqlView({
-  editor,
+/** One query tab. It stays mounted while hidden, so its query keeps running. */
+function QueryPane({
+  id,
+  active,
   session,
   objects,
+  shared,
 }: {
-  editor: React.RefObject<EditorHandle | null>;
+  id: string;
+  active: boolean;
   session: Session;
   objects: SchemaObjects[];
+  shared: Shared;
 }) {
-  const [maxRows, setMaxRows] = useStored('max-rows', 1000);
-  const [history, setHistory] = useState(loadHistory);
+  const { maxRows, setMaxRows, history, setHistory, layout, lastLayout } =
+    shared;
+  const editor = useRef<EditorHandle>(null);
+  const group = useGroupRef();
+  const [initialText] = useState(() => loadText(id));
   const [pane, setPane] = useState<'results' | 'history'>('results');
   const [selecting, setSelecting] = useState(false);
   const abort = useRef<AbortController>(null);
-  const layout = useDefaultLayout({
-    id: 'db-studio-sql',
-    onlySaveAfterUserInteractions: true,
-  });
   const confirm = useConfirm();
   const queryClient = useQueryClient();
+
+  // Closing the tab stops its query.
+  useEffect(() => () => abort.current?.abort(), []);
+  useEffect(() => {
+    if (!active) return;
+    // The line under the editor stays where it was in the last tab.
+    if (lastLayout.current) group.current?.setLayout(lastLayout.current);
+    editor.current?.focus();
+  }, [active, group, lastLayout]);
 
   const run = useMutation({
     mutationFn: (statements: string[]) => {
@@ -163,11 +203,23 @@ export function SqlView({
           </select>
         </label>
       </div>
-      <Group {...layout} orientation="vertical" className="min-h-0 flex-1">
+      <Group
+        groupRef={group}
+        defaultLayout={layout.defaultLayout}
+        onLayoutChanged={(next, meta) => {
+          if (!active) return;
+          lastLayout.current = next;
+          layout.onLayoutChanged(next, meta);
+        }}
+        orientation="vertical"
+        className="min-h-0 flex-1"
+      >
         <Panel id="editor" defaultSize="45%" minSize={80}>
           <Editor
-            ref={editor as Ref<EditorHandle>}
+            ref={editor}
+            initialText={initialText}
             objects={objects}
+            onChange={(text) => saveText(id, text)}
             onRun={runCurrent}
             onRunAll={runAll}
             onSelecting={setSelecting}
@@ -188,12 +240,9 @@ export function SqlView({
                       <li key={entry.sql} className="border-b border-line">
                         <button
                           type="button"
-                          title="Add to the editor"
+                          title="Open in a new tab"
                           className="w-full px-3 py-2 text-left transition-colors hover:bg-hover"
-                          onClick={() => {
-                            editor.current!.append(`${entry.sql};`);
-                            toast.success('Added to the editor');
-                          }}
+                          onClick={() => shared.openQuery(`${entry.sql};\n`)}
                         >
                           <span className="text-xs text-ink3">
                             {new Date(entry.at).toLocaleString()}
@@ -226,6 +275,84 @@ export function SqlView({
           </div>
         </Panel>
       </Group>
+    </div>
+  );
+}
+
+export function SqlView({
+  queries,
+  session,
+  objects,
+}: {
+  queries: QueryTabs;
+  session: Session;
+  objects: SchemaObjects[];
+}) {
+  const { tabs, activeId } = queries;
+  const [maxRows, setMaxRows] = useStored('max-rows', 1000);
+  const [history, setHistory] = useState(loadHistory);
+  const lastLayout = useRef<Layout>(null);
+  const layout = useDefaultLayout({
+    id: 'db-studio-sql',
+    onlySaveAfterUserInteractions: true,
+  });
+  const confirm = useConfirm();
+
+  const close = async (id: string) => {
+    const tab = tabs.find((t) => t.id === id)!;
+    const text = loadText(id);
+    if (text.trim() && text !== tab.opened) {
+      const yes = await confirm({
+        title: `Close ${tab.title}?`,
+        body: 'Your changes to this query will be lost.',
+        action: 'Close',
+      });
+      if (!yes) return;
+    }
+    queries.close(id);
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <TabStrip
+        tabs={tabs.map((t) => ({ id: t.id, label: t.title, name: t.title }))}
+        activeId={activeId}
+        onSelect={queries.select}
+        onClose={close}
+      >
+        <Button
+          variant="ghost"
+          icon={Plus}
+          title="New query"
+          className="mx-1"
+          onClick={() => queries.open()}
+        />
+      </TabStrip>
+      <div className="relative min-h-0 flex-1">
+        {tabs.map((t) => (
+          <div
+            key={t.id}
+            // "visible" would show through a hidden parent
+            className={`absolute inset-0 ${t.id === activeId ? '' : 'invisible'}`}
+          >
+            <QueryPane
+              id={t.id}
+              active={t.id === activeId}
+              session={session}
+              objects={objects}
+              shared={{
+                maxRows,
+                setMaxRows,
+                history,
+                setHistory,
+                layout,
+                lastLayout,
+                openQuery: queries.open,
+              }}
+            />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
