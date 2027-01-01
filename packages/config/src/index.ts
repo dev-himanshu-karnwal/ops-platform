@@ -18,6 +18,8 @@ const envSchema = z.object({
   // Only `pnpm db:migrate` needs these. Never give them to a running app.
   DB_OWNER_USER: z.string().optional(),
   DB_OWNER_PASSWORD: z.string().optional(),
+  // Only the local DB Studio reads this.
+  DB_SUPERUSER_PASSWORD: z.string().optional(),
   REDIS_HOST: z.string().default('127.0.0.1'),
   REDIS_PORT: z.coerce.number().default(6380),
   REDIS_PASSWORD: z.string(),
@@ -42,16 +44,20 @@ export function getEnv(): Env {
   return cached;
 }
 
+export type DatabaseRole = 'app' | 'owner' | 'superuser';
+
 /**
- * Complete Postgres connection for one of the two roles:
- * `app` may only execute functions, `owner` creates and owns everything.
+ * Complete Postgres connection for one role. `app` may only execute functions,
+ * `owner` creates and owns everything, and `superuser` bypasses row-level
+ * security, so it is for local tools only.
  */
-export function databaseConnection(role: 'app' | 'owner') {
+export function databaseConnection(role: DatabaseRole) {
   const env = getEnv();
-  const login =
-    role === 'app'
-      ? { user: env.DB_APP_USER, password: env.DB_APP_PASSWORD }
-      : { user: env.DB_OWNER_USER, password: env.DB_OWNER_PASSWORD };
+  const login = {
+    app: { user: env.DB_APP_USER, password: env.DB_APP_PASSWORD },
+    owner: { user: env.DB_OWNER_USER, password: env.DB_OWNER_PASSWORD },
+    superuser: { user: 'postgres', password: env.DB_SUPERUSER_PASSWORD },
+  }[role];
   if (!login.user || !login.password) {
     throw new Error(`Database login for "${role}" is not set`);
   }

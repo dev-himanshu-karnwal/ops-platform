@@ -110,17 +110,18 @@ check `.env.example` for new variables.
 
 ## Commands
 
-| Command           | What it does                                 |
-| ----------------- | -------------------------------------------- |
-| `pnpm dev`        | Runs all four apps and reloads on change     |
-| `pnpm infra:up`   | Starts Postgres and Redis                    |
-| `pnpm infra:down` | Stops them and keeps the data                |
-| `pnpm db:migrate` | Applies migrations and updates functions     |
-| `pnpm build`      | Builds everything                            |
-| `pnpm typecheck`  | Checks types (builds first)                  |
-| `pnpm test`       | Runs tests                                   |
-| `pnpm lint`       | Runs ESLint, including the module boundaries |
-| `pnpm format`     | Formats all files                            |
+| Command           | What it does                                              |
+| ----------------- | --------------------------------------------------------- |
+| `pnpm dev`        | Runs all four apps and reloads on change                  |
+| `pnpm infra:up`   | Starts Postgres and Redis                                 |
+| `pnpm infra:down` | Stops them and keeps the data                             |
+| `pnpm db:migrate` | Applies migrations and updates functions                  |
+| `pnpm studio`     | Starts [DB Studio](db-studio.md) on http://localhost:3002 |
+| `pnpm build`      | Builds everything                                         |
+| `pnpm typecheck`  | Checks types (builds first)                               |
+| `pnpm test`       | Runs tests                                                |
+| `pnpm lint`       | Runs ESLint, including the module boundaries              |
+| `pnpm format`     | Formats all files                                         |
 
 `pnpm test` needs the database running and migrated.
 
@@ -136,7 +137,7 @@ over the file. Backend values are validated in `packages/config`.
 | `WEB_ORIGINS`                                | Origins allowed by CORS, separated by commas                     |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`              |                                                                  |
 | `DB_TLS`                                     | On by default. `false` is for local use only                     |
-| `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup only                         |
+| `DB_SUPERUSER_PASSWORD`                      | Used by Docker for first-time setup, and by DB Studio            |
 | `DB_OWNER_USER`, `DB_OWNER_PASSWORD`         | Used by `pnpm db:migrate` only. Never give them to a running app |
 | `DB_APP_USER`, `DB_APP_PASSWORD`             | The restricted login the API uses                                |
 | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |                                                                  |

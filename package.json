@@ -16,6 +16,7 @@
     "infra:down": "docker compose down",
     "db:migrate": "tsc -b packages/db && node packages/db/dist/migrate.js",
     "dev": "tsc -b && concurrently -k -n tsc,api,worker,web,admin -c gray,green,yellow,blue,magenta \"tsc -b -w --preserveWatchOutput\" \"node --watch apps/api/dist/main.js\" \"node --watch apps/worker/dist/main.js\" \"pnpm --filter @ops/web dev\" \"pnpm --filter @ops/admin dev\"",
+    "studio": "tsc -b packages/config && pnpm --filter @ops/db-studio dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",

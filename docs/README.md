@@ -5,6 +5,7 @@
 | [Setup](setup.md)                     | Go from cloning the repo to a running project      |
 | [Architecture](architecture.md)       | See how the parts fit and which rules protect them |
 | [Database](database.md)               | Write migrations, functions and tenant tables      |
+| [DB Studio](db-studio.md)             | Run SQL, edit rows and take backups in the browser |
 | [Adding a module](adding-a-module.md) | Add a new backend domain                           |
 | [Multi-tenancy](multi-tenancy.md)     | See how companies will be kept apart (planned)     |
 | [Splitting later](splitting-later.md) | Move a module or app to its own deployment         |

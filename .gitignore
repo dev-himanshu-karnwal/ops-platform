@@ -9,3 +9,5 @@ next-env.d.ts
 !.env.example
 *.log
 .DS_Store
+# DB Studio backups hold real data
+/backups

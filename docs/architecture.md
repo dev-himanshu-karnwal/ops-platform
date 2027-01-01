@@ -15,20 +15,21 @@ flowchart LR
 
 ## Folders
 
-| Folder                | Holds                                                       |
-| --------------------- | ----------------------------------------------------------- |
-| `apps/api`            | HTTP entry point. Wires modules together, no logic          |
-| `apps/worker`         | Runs queue jobs                                             |
-| `apps/web`            | The app companies will use                                  |
-| `apps/admin`          | The super admin app, deployed separately                    |
-| `modules/*`           | Backend domains: platform, hrms, crm, projects, assets, cms |
-| `packages/contracts`  | Zod schemas and types shared by backend and frontend        |
-| `packages/config`     | Loads and validates environment variables                   |
-| `packages/db`         | Postgres pool, `Database.call()` and the migration runner   |
-| `packages/events`     | Queue names and job data types                              |
-| `packages/api-client` | TanStack Query hooks                                        |
-| `packages/ui`         | Shared React components                                     |
-| `database/*`          | SQL for each module                                         |
+| Folder                | Holds                                                                |
+| --------------------- | -------------------------------------------------------------------- |
+| `apps/api`            | HTTP entry point. Wires modules together, no logic                   |
+| `apps/worker`         | Runs queue jobs                                                      |
+| `apps/web`            | The app companies will use                                           |
+| `apps/admin`          | The super admin app, deployed separately                             |
+| `apps/db-studio`      | Local database workbench, never deployed. Talks straight to Postgres |
+| `modules/*`           | Backend domains: platform, hrms, crm, projects, assets, cms          |
+| `packages/contracts`  | Zod schemas and types shared by backend and frontend                 |
+| `packages/config`     | Loads and validates environment variables                            |
+| `packages/db`         | Postgres pool, `Database.call()` and the migration runner            |
+| `packages/events`     | Queue names and job data types                                       |
+| `packages/api-client` | TanStack Query hooks                                                 |
+| `packages/ui`         | Shared React components                                              |
+| `database/*`          | SQL for each module                                                  |
 
 ## Rules
 
