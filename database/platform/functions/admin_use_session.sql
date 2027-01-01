@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_use_session;
+
 -- Runs on every request. No row means: log in again.
 CREATE OR REPLACE FUNCTION platform.admin_use_session(
   p_token_hash bytea

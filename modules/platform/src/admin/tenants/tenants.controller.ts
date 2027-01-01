@@ -7,12 +7,16 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
   type Tenant,
   type CreateTenant,
   createTenantSchema,
+  type TenantFilter,
+  tenantFilterSchema,
+  type TenantList,
   type UpdateTenant,
   updateTenantSchema,
 } from '@ops/contracts';
@@ -29,8 +33,15 @@ export class TenantsController {
   constructor(private readonly tenants: TenantsService) {}
 
   @Get()
-  list(): Promise<Tenant[]> {
-    return this.tenants.list();
+  list(
+    @Query(new ZodPipe(tenantFilterSchema)) filter: TenantFilter,
+  ): Promise<TenantList> {
+    return this.tenants.list(filter);
+  }
+
+  @Get(':slug')
+  get(@Param('slug') slug: string): Promise<Tenant> {
+    return this.tenants.get(slug);
   }
 
   @Post()

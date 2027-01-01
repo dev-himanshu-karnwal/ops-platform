@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_change_password;
+
 -- Call only after checking the current password. Logs out the other devices.
 CREATE OR REPLACE FUNCTION platform.admin_change_password(
   p_admin_id uuid,

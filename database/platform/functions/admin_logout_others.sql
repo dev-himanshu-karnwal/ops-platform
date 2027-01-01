@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_logout_others;
+
 CREATE OR REPLACE FUNCTION platform.admin_logout_others(
   p_admin_id uuid,
   p_session_id uuid,

@@ -10,6 +10,7 @@ export const activityFilterSchema = z.object({
   adminId: z.uuid().optional(),
   tenantId: z.uuid().optional(),
   search: z.string().trim().max(100, 'Use at most 100 characters.').optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(25),
   /** `next` from the page before. */
   before: z.uuid().optional(),
 });

@@ -4,7 +4,13 @@ import { iconFor } from '@/lib/activity-icons';
 import { formatTime, timeAgo } from '@/lib/format';
 import { Empty } from '../ui';
 
-export function ActivityList({ entries }: { entries: ActivityEntry[] }) {
+export function ActivityList({
+  entries,
+  showTenant = true,
+}: {
+  entries: ActivityEntry[];
+  showTenant?: boolean;
+}) {
   if (!entries.length) return <Empty>No activity found.</Empty>;
   return (
     <ul className="divide-y divide-line">
@@ -22,7 +28,7 @@ export function ActivityList({ entries }: { entries: ActivityEntry[] }) {
                 </p>
               ))}
               <p className="mt-0.5 text-xs break-words text-ink3">
-                {[whoDid(entry), entry.tenant?.name, entry.ip]
+                {[whoDid(entry), showTenant && entry.tenant?.name, entry.ip]
                   .filter(Boolean)
                   .join(' · ')}
               </p>

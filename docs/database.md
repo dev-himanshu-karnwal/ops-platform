@@ -38,6 +38,8 @@ One per file, named after the function. We use functions rather than procedures
 because Postgres procedures can't return a list of rows.
 
 ```sql
+DROP FUNCTION IF EXISTS platform.admin_logout;
+
 CREATE OR REPLACE FUNCTION platform.admin_logout(
   p_token_hash bytea
 )
@@ -59,8 +61,11 @@ $$;
 - `SET search_path = ''` must go with it, so nobody can swap in their own
   objects. It means every name needs its schema, such as `hrms.employees`.
 - Prefix parameters with `p_`.
-- To change parameters or return columns, drop the old version in a migration.
-  `CREATE OR REPLACE` would fail, or leave both versions in place.
+- Start every file with `DROP FUNCTION IF EXISTS` and the name, without
+  parameters. It removes the old version, so you can change the parameters or
+  return columns without a migration. Permissions are set again on every run.
+- Leave the drop out only if a trigger or a row-level security policy uses the
+  function. Postgres refuses to drop those.
 - Deleting a file doesn't drop the function. Drop it in a migration.
 
 ## Tenant tables

@@ -1,28 +1,19 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import {
-  tenantSchema,
-  type CreateTenant,
-  type UpdateTenant,
-} from '@ops/contracts';
+import { type TenantFilter, tenantListSchema } from '@ops/contracts';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { queryString } from '../../query-string.js';
 import { request } from '../../request.js';
-import { TENANTS_KEY, useTenantChange } from './use-tenant-change.js';
+import { TENANTS_KEY } from './use-tenant-change.js';
 
-/** Every tenant, newest first. */
-export const useTenants = () =>
+/** One page of tenants. */
+export const useTenants = (filter: TenantFilter) =>
   useQuery({
-    queryKey: TENANTS_KEY,
+    queryKey: [...TENANTS_KEY, 'list', filter],
     queryFn: async () =>
-      tenantSchema.array().parse(await request('/admin/tenants')),
+      tenantListSchema.parse(
+        await request(`/admin/tenants${queryString(filter)}`),
+      ),
+    // Keeps the old page on screen while the next one loads
+    placeholderData: keepPreviousData,
   });
-
-export const useCreateTenant = () =>
-  useTenantChange((body: CreateTenant) =>
-    request('/admin/tenants', 'POST', body),
-  );
-
-export const useUpdateTenant = (id: string) =>
-  useTenantChange((body: UpdateTenant) =>
-    request(`/admin/tenants/${id}`, 'PATCH', body),
-  );

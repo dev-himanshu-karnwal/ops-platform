@@ -1,6 +1,6 @@
 'use client';
 
-import { useActivity } from '@ops/api-client';
+import { useRecentActivity } from '@ops/api-client';
 import Link from 'next/link';
 import { Card, Empty } from '../ui';
 import { ActivityList } from './activity-list';
@@ -8,7 +8,7 @@ import { ActivityList } from './activity-list';
 const SHOWN = 8;
 
 export function RecentActivity() {
-  const { data, error } = useActivity();
+  const { data: entries, error } = useRecentActivity(SHOWN);
   return (
     <Card
       title="Recent activity"
@@ -18,8 +18,8 @@ export function RecentActivity() {
         </Link>
       }
     >
-      {data ? (
-        <ActivityList entries={data.pages[0]!.entries.slice(0, SHOWN)} />
+      {entries ? (
+        <ActivityList entries={entries} />
       ) : (
         <Empty>{error?.message ?? 'Loading...'}</Empty>
       )}

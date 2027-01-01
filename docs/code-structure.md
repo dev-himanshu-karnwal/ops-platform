@@ -53,3 +53,15 @@ An `index.ts` only exports. It holds no code.
 
 Add an abstract class for an outside tool, or when there are two versions. Don't
 add one for every service: a repository already hides the database.
+
+## Load only what the page shows
+
+- **One item:** its own endpoint, such as `GET /admin/tenants/:slug`. Never load
+  a list to pick one item from it.
+- **A list:** one page at a time. Postgres filters, sorts and counts, not the
+  browser. Each row has only the fields the list shows.
+- **A number:** count it in Postgres, as `GET /admin/tenant-counts` does.
+- **After a change:** reload what is on screen, not everything.
+
+A list may come whole only if it always stays short, such as the admins or one
+person's sessions.

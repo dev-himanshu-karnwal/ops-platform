@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_create_tenant;
+
 -- A slug that is already taken raises unique_violation (23505).
 CREATE OR REPLACE FUNCTION platform.admin_create_tenant(
   p_admin_id uuid,

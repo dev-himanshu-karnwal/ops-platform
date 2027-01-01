@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_login;
+
 -- Call only after checking the password. False if the account is disabled.
 CREATE OR REPLACE FUNCTION platform.admin_login(
   p_admin_id uuid,

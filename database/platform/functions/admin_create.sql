@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_create;
+
 -- For the command on the server. There is no page for it yet.
 CREATE OR REPLACE FUNCTION platform.admin_create(
   p_name text,

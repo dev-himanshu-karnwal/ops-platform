@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_set_tenant_module;
+
 -- False if there is no such tenant.
 CREATE OR REPLACE FUNCTION platform.admin_set_tenant_module(
   p_admin_id uuid,

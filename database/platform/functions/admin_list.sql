@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_list;
+
 CREATE OR REPLACE FUNCTION platform.admin_list()
 RETURNS TABLE (
   id uuid, name text, email text, is_active boolean,

@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_set_active;
+
 -- False if nothing changed. Nobody can disable themselves, so one admin is
 -- always left.
 CREATE OR REPLACE FUNCTION platform.admin_set_active(

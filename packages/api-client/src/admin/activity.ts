@@ -1,27 +1,41 @@
 'use client';
 
 import { type ActivityFilter, activityPageSchema } from '@ops/contracts';
-import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from '@tanstack/react-query';
+import { queryString } from '../query-string.js';
 import { request } from '../request.js';
+import { ACTIVITY_KEY } from './keys.js';
+
+const load = async (filter: Partial<ActivityFilter>) =>
+  activityPageSchema.parse(
+    await request(`/admin/activity${queryString(filter)}`),
+  );
 
 /** The activity log, newest first, one page at a time. */
-export const useActivity = (filter: Omit<ActivityFilter, 'before'> = {}) =>
+export const useActivity = (filter: Omit<Partial<ActivityFilter>, 'before'>) =>
   useInfiniteQuery({
-    queryKey: ['admin', 'activity', filter],
-    queryFn: async ({ pageParam }) => {
-      const query = new URLSearchParams();
-      for (const [key, value] of Object.entries({
-        ...filter,
-        before: pageParam,
-      })) {
-        if (value) query.set(key, value);
-      }
-      return activityPageSchema.parse(
-        await request(`/admin/activity?${query}`),
-      );
-    },
+    queryKey: [...ACTIVITY_KEY, 'log', filter],
+    queryFn: ({ pageParam }) => load({ ...filter, before: pageParam }),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page) => page.next,
     // Keeps the old entries on screen while a new filter loads
     placeholderData: keepPreviousData,
+    // Entries never change, and both of these load every open page again.
+    refetchOnWindowFocus: false,
+    gcTime: 0,
   });
+
+/** Only the newest entries. */
+export const useRecentActivity = (limit: number) =>
+  useQuery({
+    queryKey: [...ACTIVITY_KEY, 'recent', limit],
+    queryFn: async () => (await load({ limit })).entries,
+  });
+
+/** What admins did to one tenant. */
+export const useTenantActivity = (tenantId: string) =>
+  useActivity({ tenantId, limit: 10 });

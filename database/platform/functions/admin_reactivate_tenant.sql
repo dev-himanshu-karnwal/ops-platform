@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_reactivate_tenant;
+
 -- False if there is no such tenant, or it is not suspended.
 CREATE OR REPLACE FUNCTION platform.admin_reactivate_tenant(
   p_admin_id uuid,

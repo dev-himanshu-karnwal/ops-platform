@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_list_activity;
+
 -- Newest first. Every filter can be NULL. p_type is the part of the action before
 -- the dot. For the next page, pass the last id as p_before.
 CREATE OR REPLACE FUNCTION platform.admin_list_activity(

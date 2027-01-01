@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_find_login;
+
 CREATE OR REPLACE FUNCTION platform.admin_find_login(
   p_email text
 )

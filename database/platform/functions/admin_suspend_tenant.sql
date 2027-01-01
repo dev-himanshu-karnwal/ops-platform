@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_suspend_tenant;
+
 -- False if there is no such tenant, or it is already suspended.
 CREATE OR REPLACE FUNCTION platform.admin_suspend_tenant(
   p_admin_id uuid,

@@ -1,30 +1,75 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  Tenant,
-  TenantModule,
-  CreateTenant,
-  UpdateTenant,
+import {
+  type CreateTenant,
+  type Tenant,
+  TENANT_PAGE_SIZE,
+  type TenantCounts,
+  type TenantFilter,
+  type TenantList,
+  type TenantModule,
+  type TenantStatus,
+  type UpdateTenant,
 } from '@ops/contracts';
 import { AdminDatabase } from '@ops/db';
 import type { Actor } from '../sessions/actor.js';
+
+const statusOf = (suspendedAt: Date | null): TenantStatus =>
+  suspendedAt ? 'suspended' : 'active';
 
 /** Tenants in the database. Each change also writes to the activity log. */
 @Injectable()
 export class TenantRepository {
   constructor(private readonly db: AdminDatabase) {}
 
-  /** Newest first. */
-  async list(): Promise<Tenant[]> {
-    const rows = await this.db.call('platform', 'admin_list_tenants');
-    return rows.map((row) => ({
-      id: row.id,
-      name: row.name,
-      slug: row.slug,
-      timezone: row.timezone,
-      modules: row.modules,
-      suspendedReason: row.suspended_reason,
-      createdAt: row.created_at,
-    }));
+  /** One page, and how many match in all. */
+  async list(filter: TenantFilter): Promise<TenantList> {
+    const rows = await this.db.call('platform', 'admin_list_tenants', [
+      filter.status ? filter.status === 'suspended' : null,
+      filter.module ?? null,
+      filter.search || null,
+      filter.sort,
+      TENANT_PAGE_SIZE,
+      (filter.page - 1) * TENANT_PAGE_SIZE,
+    ]);
+    return {
+      tenants: rows.map((row) => ({
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        modules: row.modules,
+        status: statusOf(row.suspended_at),
+        createdAt: row.created_at,
+      })),
+      total: rows[0]?.total_count ?? 0,
+    };
+  }
+
+  async find(slug: string): Promise<Tenant | undefined> {
+    const [row] = await this.db.call('platform', 'admin_get_tenant', [slug]);
+    return (
+      row && {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        timezone: row.timezone,
+        modules: row.modules,
+        status: statusOf(row.suspended_at),
+        suspendedReason: row.suspended_reason,
+        suspendedAt: row.suspended_at,
+        suspendedBy: row.suspended_by,
+        createdAt: row.created_at,
+        createdBy: row.created_by,
+      }
+    );
+  }
+
+  async count(): Promise<TenantCounts> {
+    const [row] = await this.db.call('platform', 'admin_count_tenants');
+    return {
+      active: row!.active,
+      suspended: row!.suspended,
+      byModule: row!.by_module,
+    };
   }
 
   async create(by: Actor, tenant: CreateTenant): Promise<void> {

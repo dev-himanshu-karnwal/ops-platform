@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_list_sessions;
+
 CREATE OR REPLACE FUNCTION platform.admin_list_sessions(
   p_admin_id uuid
 )

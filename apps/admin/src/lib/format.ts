@@ -22,6 +22,8 @@ export function timeAgo(at: number): string {
       : formatDate(at);
 }
 
+export const daysSince = (at: number) => Math.floor((Date.now() - at) / DAY);
+
 export const plural = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 

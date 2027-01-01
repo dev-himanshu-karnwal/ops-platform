@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_logout;
+
 -- Logs nothing if the session has already ended. The IP is the one they logged
 -- in from.
 CREATE OR REPLACE FUNCTION platform.admin_logout(

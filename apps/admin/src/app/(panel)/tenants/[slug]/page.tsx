@@ -1,14 +1,17 @@
 'use client';
 
-import { useTenants } from '@ops/api-client';
+import { useTenant } from '@ops/api-client';
 import { ArrowLeft, Ban, RotateCcw } from 'lucide-react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { DetailsCard } from '@/components/tenants/details-card';
+import { HistoryCard } from '@/components/tenants/history-card';
 import { ModulesCard } from '@/components/tenants/modules-card';
 import { ReactivateDialog } from '@/components/tenants/reactivate-dialog';
 import { SuspendDialog } from '@/components/tenants/suspend-dialog';
+import { SuspendedNotice } from '@/components/tenants/suspended-notice';
+import { TenantFigures } from '@/components/tenants/tenant-figures';
 import {
   Badge,
   Button,
@@ -17,38 +20,31 @@ import {
   Empty,
   PageHeader,
 } from '@/components/ui';
-import { statusOf } from '@/lib/tenant-status';
 
 export default function TenantPage() {
   const { slug } = useParams<{ slug: string }>();
-  const tenants = useTenants();
+  const { data: tenant, error } = useTenant(slug);
   // Chosen on click. Following the status instead would turn an open "Suspend"
   // into "Reactivate" when another admin is faster.
   const [dialog, setDialog] = useState<'suspend' | 'reactivate' | null>(null);
   const close = () => setDialog(null);
 
-  if (!tenants.data) {
-    return (
-      <Card>
-        <Empty>{tenants.error?.message ?? 'Loading...'}</Empty>
-      </Card>
-    );
-  }
-  const tenant = tenants.data.find((c) => c.slug === slug);
   if (!tenant) {
     return (
       <Card>
-        <Empty>There is no tenant called &quot;{slug}&quot;.</Empty>
-        <div className="pb-10 text-center">
-          <Link href="/tenants" className={buttonClass()}>
-            Back to tenants
-          </Link>
-        </div>
+        <Empty>{error?.message ?? 'Loading...'}</Empty>
+        {error && (
+          <div className="pb-10 text-center">
+            <Link href="/tenants" className={buttonClass()}>
+              Back to tenants
+            </Link>
+          </div>
+        )}
       </Card>
     );
   }
 
-  const suspended = statusOf(tenant) === 'suspended';
+  const suspended = tenant.status === 'suspended';
   return (
     <>
       <Link
@@ -60,7 +56,7 @@ export default function TenantPage() {
       <PageHeader
         title={
           <span className="flex flex-wrap items-center gap-3">
-            {tenant.name} <Badge status={statusOf(tenant)} />
+            {tenant.name} <Badge status={tenant.status} />
           </span>
         }
       >
@@ -72,15 +68,13 @@ export default function TenantPage() {
           {suspended ? 'Reactivate' : 'Suspend'}
         </Button>
       </PageHeader>
-      {suspended && (
-        <p className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 break-words text-danger">
-          Nobody in this tenant can log in. Reason: {tenant.suspendedReason}
-        </p>
-      )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      {suspended && <SuspendedNotice tenant={tenant} />}
+      <TenantFigures tenant={tenant} />
+      <div className="mb-4 grid items-start gap-4 lg:grid-cols-2">
         <DetailsCard tenant={tenant} />
         <ModulesCard tenant={tenant} />
       </div>
+      <HistoryCard tenantId={tenant.id} />
       {dialog === 'suspend' && (
         <SuspendDialog tenant={tenant} onClose={close} />
       )}

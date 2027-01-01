@@ -1,3 +1,5 @@
+DROP FUNCTION IF EXISTS platform.admin_login_failed;
+
 CREATE OR REPLACE FUNCTION platform.admin_login_failed(
   p_email text,
   p_ip text

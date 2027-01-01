@@ -35,8 +35,7 @@ test('a change shows up with who, what and where', async () => {
     timezone: 'Asia/Kolkata',
     modules: [],
   });
-  const tenants = (await go('GET', '/tenants')).body;
-  const { id } = tenants.find((t: { slug: string }) => t.slug === slug);
+  const { id } = (await go('GET', `/tenants/${slug}`)).body;
   await go('PUT', `/tenants/${id}/modules/crm`, { on: true });
   await go('POST', `/tenants/${id}/suspend`, { reason: 'Invoices unpaid' });
 
@@ -87,6 +86,7 @@ test('pages follow each other without gaps or repeats', async () => {
   const first = await find(filter);
   expect(first.entries).toHaveLength(25);
   expect(first.next).toBe(first.entries.at(-1)!.id);
+  expect((await find({ ...filter, limit: '8' })).entries).toHaveLength(8);
   const second = await find({ ...filter, before: first.next! });
   expect(second.entries).toHaveLength(5);
   expect(second.next).toBeNull();
@@ -95,7 +95,7 @@ test('pages follow each other without gaps or repeats', async () => {
 });
 
 test('bad filters are refused', async () => {
-  for (const query of ['type=nope', 'adminId=1', 'before=x']) {
+  for (const query of ['type=nope', 'adminId=1', 'before=x', 'limit=51']) {
     expect((await go('GET', `/activity?${query}`)).status, query).toBe(400);
   }
 });

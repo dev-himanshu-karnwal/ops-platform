@@ -53,8 +53,8 @@ const newTenant = (admin: string, slug = `test-${unique()}`) =>
     ['hrms'],
     null,
   );
-const tenant = async (id: string) =>
-  (await call('admin_list_tenants')).find((t) => t.id === id);
+const tenant = async (slug: string) =>
+  (await call('admin_get_tenant', slug))[0];
 const activity = (tenant: string) =>
   call('admin_list_activity', tenant, null, null, null, null, 50);
 const token = () => createHash('sha256').update(randomUUID()).digest();
@@ -67,7 +67,8 @@ test('the admin role cannot read tables directly', async () => {
 
 test('every tenant change is logged, and repeating it logs nothing', async () => {
   const admin = await newAdmin();
-  const id = await newTenant(admin);
+  const slug = `test-${unique()}`;
+  const id = await newTenant(admin, slug);
   for (let i = 0; i < 2; i++) {
     await call(
       'admin_update_tenant',
@@ -81,7 +82,7 @@ test('every tenant change is logged, and repeating it logs nothing', async () =>
     await call('admin_set_tenant_module', admin, id, 'hrms', false, null);
     await call('admin_suspend_tenant', admin, id, 'Invoices unpaid', null);
   }
-  expect(await tenant(id)).toMatchObject({
+  expect(await tenant(slug)).toMatchObject({
     name: 'Acme Ltd',
     timezone: 'Asia/Dubai',
     modules: ['crm'],
@@ -123,7 +124,8 @@ test('bad tenant details are refused', async () => {
 });
 
 test('a change whose log entry fails is undone', async () => {
-  const id = await newTenant(await newAdmin());
+  const slug = `test-${unique()}`;
+  const id = await newTenant(await newAdmin(), slug);
   const code = await failure(
     'admin_suspend_tenant',
     randomUUID(),
@@ -132,7 +134,7 @@ test('a change whose log entry fails is undone', async () => {
     null,
   );
   expect(code).toBe('23503');
-  expect((await tenant(id))!.suspended_at).toBeNull();
+  expect((await tenant(slug))!.suspended_at).toBeNull();
 });
 
 test('a session works until logout or until the account is disabled', async () => {
